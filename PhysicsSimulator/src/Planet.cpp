@@ -1,7 +1,7 @@
 #include "../include/Planet.h"
-#include <array>
 #include <algorithm>
 #include <cmath>
+#include <vector>
 #include "../include/Math.h"
 
 Planet Planet::createEarth(const Vec3& surfaceWind) noexcept
@@ -17,7 +17,7 @@ Planet Planet::createEarth(const Vec3& surfaceWind) noexcept
 		{ 71000.0, 214.65, -0.0020, 3.96 }
 	} ;
 
-	return Planet(9.80665, 6371000.0, 287.05287, 86000.0, surfaceWind, layers, 7);
+	return Planet(9.80665, 6371000.0, 287.05287, 86000.0, surfaceWind, layers);
 }
 
 const AtmosphericLayer& Planet::getLayerAt(double altitude) const noexcept
@@ -46,6 +46,11 @@ Vec3 Planet::getGravity(double altitude) const noexcept
 
 double Planet::getTemperature(double altitude) const noexcept
 {
+	if (layers.empty())
+	{
+		return 0.0;
+	}
+
 	double h{ std::min(altitude, maxAtmosphericAltitude) };
 
 	h = std::max(0.0, h);
@@ -62,7 +67,7 @@ double Planet::getPressure(double altitude) const noexcept
 		return 0.0;
 	}
 
-	if (layersAmount == 0)
+	if (layers.size() == 0)
 	{
 		return 0.0;
 	}
@@ -80,7 +85,7 @@ double Planet::getPressure(double altitude) const noexcept
 
 	double exponent{ -surfaceGravity / (gasConstant * layer.lapseRate) };
 
-	return layer.basePressure * std::pow(temp / layer.baseTemperature, exponent);
+	return std::max(1.0, layer.basePressure * std::pow(temp / layer.baseTemperature, exponent));
 }
 
 double Planet::getAirDensity(double altitude) const noexcept

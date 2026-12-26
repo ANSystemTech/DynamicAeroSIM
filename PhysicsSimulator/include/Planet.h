@@ -18,8 +18,6 @@ private:
 	double gasConstant{ 287.05287 };
 	double maxAtmosphericAltitude{ 86000.0 };
 
-	int layersAmount{};
-
 	Vec3 baseWind{};
 
 	std::vector<AtmosphericLayer> layers{};
@@ -28,15 +26,14 @@ private:
 
 public:
 
-	constexpr Planet(double surfaceGravityT, double radiusT, double gasConstantT, double maxAltitudeT,
-		const Vec3& baseWindT, const std::vector<AtmosphericLayer>& layersT, int layersAmountT) noexcept
+	Planet(double surfaceGravityT, double radiusT, double gasConstantT, double maxAltitudeT,
+		const Vec3& baseWindT, const std::vector<AtmosphericLayer>& layersT) noexcept
 		: surfaceGravity{ surfaceGravityT }
 		, radius{ radiusT }
 		, gasConstant{ gasConstantT }
 		, maxAtmosphericAltitude{ maxAltitudeT }
 		, baseWind{ baseWindT }
 		, layers{ layersT }
-		, layersAmount{ layersAmountT }
 	{ }
 
 	[[nodiscard]] static Planet createEarth(const Vec3& surfaceWind = Vec3{ 5.0, 0.0, 0.0 }) noexcept;

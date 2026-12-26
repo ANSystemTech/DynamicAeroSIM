@@ -27,15 +27,18 @@ private:
 	double dragCoefficient{ 0.47 };
 	double baseArea{ 1.0 };
 
+	bool isSphere{};
+
 public:
 
 	PhysicsObject() noexcept =  default;
 
-	PhysicsObject(double massT, double momentOfInertiaT, double dragCoefficientT, double baseAreaT) noexcept
+	PhysicsObject(double massT, double momentOfInertiaT, double dragCoefficientT, double baseAreaT, bool isSphereT) noexcept
 		: mass{ massT }
 		, momentOfInertia{ momentOfInertiaT }
 		, dragCoefficient{ dragCoefficientT }
 		, baseArea{ baseAreaT }
+		, isSphere{ isSphereT }
 	{
 		assert(mass > 0.0 && momentOfInertia > 0.0);
 	}
@@ -44,7 +47,7 @@ public:
 	(
 		const Vec3& positionT, const Vec3& velocityT, double massT, 
 		const Vec3& orientationT, const Vec3& angularVelocityT, double momentOfInertiaT,
-		double dragCoefficientT, double baseAreaT
+		double dragCoefficientT, double baseAreaT, bool isSphereT
 	) noexcept
 		: position{ positionT }
 		, velocity{ velocityT }
@@ -54,6 +57,7 @@ public:
 		, momentOfInertia{ momentOfInertiaT }
 		, dragCoefficient{ dragCoefficientT }
 		, baseArea{ baseAreaT }
+		, isSphere{ isSphereT }
 	{
 		assert(mass > 0.0 && momentOfInertia > 0.0);
 	}
@@ -66,6 +70,7 @@ public:
 	[[nodiscard]] double getMomentOfInertia() const noexcept { return momentOfInertia; }
 	[[nodiscard]] double getDragCoefficient() const noexcept { return dragCoefficient; }
 	[[nodiscard]] double getBaseArea() const noexcept { return baseArea; }
+	[[nodiscard]] bool getIsSphere() const noexcept { return isSphere; }
 
 	void setPosition(const Vec3& newPosition) { position = newPosition; }
 	void setVelocity(const Vec3& newVelocity) { velocity = newVelocity; }

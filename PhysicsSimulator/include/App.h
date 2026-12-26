@@ -15,7 +15,11 @@ private:
 
 	double printInterval{ 1.0 };
 
+	double counter{ 0.000 };
+
 	Planet selection{ Planet::createEarth() };
+
+	double timeElapsed{};
 
 	template <typename T>
 	void getInput(T& value, const std::string& message, T minValidValue, T maxValidValue)
@@ -138,7 +142,7 @@ private:
 				layers.push_back({ baseAltitude, baseTemperature, lapseRate, basePressure });
 			}
 
-			return Planet{ surfaceGravity, radius, gasConstant, maxAtmosphericAltitude, wind, layers, layersAmount };
+			return Planet{ surfaceGravity, radius, gasConstant, maxAtmosphericAltitude, wind, layers };
 		}
 	}
 
@@ -147,15 +151,112 @@ private:
 		std::string message{ "Select an object  1. Solid sphere  2. Flat plane  3. Solid cylinder  4. Cube  5. Custom: " };
 		int choice{};
 
+		double mass{};
+		double momentOfInertia{};
+		double dragCoefficient{};
+		double baseArea{};
+
 		getInput(choice, message, 1, 5);
 
 		if (choice == 1)
 		{
-			double mass{};
+			double massT{};
 			double radius{};
 
-			
+			getInput(massT, "Input mass: ", 0.01, 10000000.0);
+			getInput(radius, "Input radius: ", 0.001, 100000.0);
+
+			mass = massT;
+			momentOfInertia = (2.0 / 5.0) * massT * (radius * radius);
+			dragCoefficient = 0.47;
+			baseArea = std::numbers::pi * (radius * radius);
 		}
+		else if (choice == 2)
+		{
+			double massT{};
+			double sideLength{};
+
+			getInput(massT, "Input mass: ", 0.01, 10000000.0);
+			getInput(sideLength, "Input length of side: ", 0.001, 100000.0);
+
+			mass = massT;
+			momentOfInertia = (1.0 / 12.0) * massT * (sideLength * sideLength);
+			dragCoefficient = 1.28;
+			baseArea = (sideLength * sideLength);
+		}
+		else if (choice == 3)
+		{
+			double massT{};
+			double radius{};
+			double height{};
+
+			getInput(massT, "Input mass: ", 0.01, 10000000.0);
+			getInput(radius, "Input radius: ", 0.001, 100000.0);
+			getInput(height, "Input height of cylinder: ", 0.001, 100000.0);
+
+			mass = massT;
+			momentOfInertia = (1.0 / 12.0) * massT * (3 * (radius * radius) + (height * height));
+			dragCoefficient = 0.82;
+			baseArea = std::numbers::pi * (radius * radius);
+		}
+		else if (choice == 4)
+		{
+			double massT{};
+			double sideLength{};
+
+			getInput(massT, "Input mass: ", 0.01, 10000000.0);
+			getInput(sideLength, "Input length of side: ", 0.001, 100000.0);
+
+			mass = massT;
+			momentOfInertia = (1.0 / 6.0) * massT * (sideLength * sideLength);
+			dragCoefficient = 1.05;
+			baseArea = (sideLength * sideLength);
+		}
+		else if (choice == 5)
+		{
+			double massT{};
+			double momentOfInertiaT{};
+			double dragCoefficientT{};
+			double baseAreaT{};
+
+			getInput(massT, "Input mass: ", 0.01, 10000000.0);
+			getInput(momentOfInertiaT, "Input moment of inertia: ", 0.001, 100000000.0);
+			getInput(dragCoefficientT, "Input drag coefficient: ", 0.000001, 10000.0);
+			getInput(baseAreaT, "Input base area facing the airflow: ", 0.001, 10000.0);
+
+			mass = massT;
+			momentOfInertia = momentOfInertiaT;
+			dragCoefficient = dragCoefficientT;
+			baseArea = baseAreaT;
+		}
+
+		double altitude{};
+
+		getInput(altitude, "Input starting altitude: ", 0.01, 1000000.0);
+
+		Vec3 position{ 0.0, altitude, 0.0 };
+
+
+		double vx{}, vy{}, vz{};
+
+		getInput(vx, "Input initial X velocity: ", -1000.0, 1000.0);
+		getInput(vy, "Input initial Y velocity: ", -1000.0, 1000.0);
+		getInput(vz, "Input initial Z velocity: ", -1000.0, 1000.0);
+
+		Vec3 velocity{ vx, vy, vz };
+
+		Vec3 orientation{ 0.0, 1.0, 0.0 };
+
+		Vec3 angularVelocity{ 0.0, 0.0, 0.0 };
+
+		bool isSphere{ false };
+
+		if (choice == 1)
+		{
+			isSphere = true;
+		}
+
+		return PhysicsObject(position, velocity, mass, orientation, angularVelocity, momentOfInertia, dragCoefficient, baseArea, isSphere);
 	}
 
 public:
@@ -164,8 +265,36 @@ public:
 
 	void run()
 	{
+		PhysicsObject tempObject{};
+
 		selection = getPlanetFromUser();
 
+		tempObject = getObject();
 
+		PhysicsWorld world{ selection };
+
+		world.addObject(tempObject);
+
+		const PhysicsObject& object{ world.getObjects()[0] };
+
+		while (true)
+		{
+			if (object.getPosition().y <= 0.0 && object.getVelocity().y <= 0)
+			{
+				std::cout << "Object landed!\n";
+				break;
+			}
+
+			if (counter >= printInterval)
+			{
+				std::cout << "Object at altitude " << object.getPosition().y << "m flying at " << object.getVelocity().magnitude() << "ms having flown for " << timeElapsed << " seconds\n";
+				counter -= printInterval;
+			}
+
+			counter += dt;
+			timeElapsed += dt;
+
+			world.step(dt);
+		}
 	}
 };

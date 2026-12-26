@@ -21,6 +21,16 @@ void PhysicsObject::applyForceAtPoint(const Vec3& force, const Vec3& offsetFromC
 
 double PhysicsObject::getEffectiveArea(const Vec3& airDirection) const noexcept
 {
+	if (isSphere)
+	{
+		return baseArea;
+	}
+
+	if (airDirection.equals(Vec3{}))
+	{
+		return baseArea;
+	}
+
 	return baseArea * std::max(0.05, std::abs((orientation.dot(airDirection.normalised()))));
 }
 

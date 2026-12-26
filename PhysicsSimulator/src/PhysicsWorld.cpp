@@ -14,7 +14,7 @@ void PhysicsWorld::step(double dt) noexcept
 
 		if (h <= 0.0 && obj.getVelocity().y <= 0.0)
 		{
-			if (!Math::equal(h, 0.0))
+			if (h == 0.0)
 			{
 				obj.setPosition(Vec3{ obj.getPosition().x, 0.0, obj.getPosition().z });
 				obj.zeroOut();
@@ -38,6 +38,12 @@ void PhysicsWorld::step(double dt) noexcept
 			Vec3 dragForce{ -relativeVel.normalised() * dragMag };
 
 			Vec3 centerOfPressureOffset{ obj.getOrientation() * 0.05 };
+
+			if (obj.getIsSphere())
+			{
+				centerOfPressureOffset = { 0.0, 0.0, 0.0 };
+			}
+
 			obj.applyForceAtPoint(dragForce, centerOfPressureOffset);
 		}
 
