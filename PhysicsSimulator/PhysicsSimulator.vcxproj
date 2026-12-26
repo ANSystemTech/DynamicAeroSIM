@@ -26,6 +26,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\App.h" />
+    <ClInclude Include="include\DataFrame.h" />
     <ClInclude Include="include\Math.h" />
     <ClInclude Include="include\PhysicsObject.h" />
     <ClInclude Include="include\PhysicsWorld.h" />

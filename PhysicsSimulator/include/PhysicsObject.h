@@ -10,6 +10,8 @@ private:
 	Vec3 position{};
 	Vec3 velocity{};
 
+	Vec3 acceleration{};
+
 	Vec3 forceAccumulator{};
 
 	double mass{ 1.0 };
@@ -66,6 +68,7 @@ public:
 	[[nodiscard]] const Vec3& getVelocity() const noexcept { return velocity; }
 	[[nodiscard]] const Vec3& getOrientation() const noexcept { return orientation; }
 	[[nodiscard]] const Vec3& getAngularVelocity() const noexcept { return angularVelocity; }
+	[[nodiscard]] const Vec3& getAcceleration() const noexcept { return acceleration; }
 	[[nodiscard]] double getMass() const noexcept { return mass; }
 	[[nodiscard]] double getMomentOfInertia() const noexcept { return momentOfInertia; }
 	[[nodiscard]] double getDragCoefficient() const noexcept { return dragCoefficient; }
@@ -74,6 +77,7 @@ public:
 
 	void setPosition(const Vec3& newPosition) { position = newPosition; }
 	void setVelocity(const Vec3& newVelocity) { velocity = newVelocity; }
+	void setAcceleration(const Vec3& newAcceleration) { acceleration = newAcceleration; }
 
 	void applyForce(const Vec3& force) noexcept;
 	void applyTorque(const Vec3& torque) noexcept;

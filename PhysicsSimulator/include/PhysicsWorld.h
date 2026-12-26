@@ -11,9 +11,6 @@ private:
 
 	std::vector<PhysicsObject> objects{};
 
-	double elapsedTime{ 0.0 };
-
-	long long stepCount{ 0 };
 
 public:
 
@@ -26,5 +23,4 @@ public:
 
 	[[nodiscard]] const std::vector<PhysicsObject>& getObjects() const noexcept { return objects; }
 	[[nodiscard]] const Planet& getPlanet() const noexcept { return planet; }
-	[[nodiscard]] double getElapsedTime() const noexcept { return elapsedTime; }
 };

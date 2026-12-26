@@ -38,7 +38,9 @@ void PhysicsObject::integrate(double dt) noexcept
 {
 	assert(dt > 0.0);
 
-	velocity += (forceAccumulator / mass) * dt;
+	acceleration = (forceAccumulator / mass);
+
+	velocity += acceleration * dt;
 	position += velocity * dt;
 
 	angularVelocity += (torqueAccumulator / momentOfInertia) * dt;
@@ -54,10 +56,11 @@ void PhysicsObject::integrate(double dt) noexcept
 	torqueAccumulator = Vec3{};
 }
 
-void PhysicsObject::zeroOut()noexcept
+void PhysicsObject::zeroOut() noexcept
 {
 	velocity = Vec3{};
 	forceAccumulator = Vec3{};
 	angularVelocity = Vec3{};
 	torqueAccumulator = Vec3{};
+	acceleration = Vec3{};
 }

@@ -1,12 +1,16 @@
 #pragma once
 #include "PhysicsWorld.h"
 #include "Vec3.h"
+#include "DataFrame.h"
 #include <iostream>
 #include <string>
 #include <stdexcept>
 #include <type_traits>
 #include <vector>
 #include <numbers>
+#include <fstream>
+#include <iomanip>
+#include <filesystem>
 
 class App
 {
@@ -14,10 +18,14 @@ private:
 	double dt{ 0.001 };
 
 	double printInterval{ 1.0 };
+	double recordInterval{ 0.01 };
 
-	double counter{ 0.000 };
+	double printCounter{ 0.000 };
+	double recordCounter{ 0.000 };
 
 	Planet selection{ Planet::createEarth() };
+
+	std::vector<DataFrame> history{};
 
 	double timeElapsed{};
 
@@ -239,9 +247,9 @@ private:
 
 		double vx{}, vy{}, vz{};
 
-		getInput(vx, "Input initial X velocity: ", -1000.0, 1000.0);
-		getInput(vy, "Input initial Y velocity: ", -1000.0, 1000.0);
-		getInput(vz, "Input initial Z velocity: ", -1000.0, 1000.0);
+		getInput(vx, "Input initial X velocity: ", -10000.0, 10000.0);
+		getInput(vy, "Input initial Y velocity: ", -10000.0, 10000.0);
+		getInput(vz, "Input initial Z velocity: ", -10000.0, 10000.0);
 
 		Vec3 velocity{ vx, vy, vz };
 
@@ -259,6 +267,57 @@ private:
 		return PhysicsObject(position, velocity, mass, orientation, angularVelocity, momentOfInertia, dragCoefficient, baseArea, isSphere);
 	}
 
+	void exportToCSV() const
+	{
+		if (history.empty())
+		{
+			std::cout << "No data to export!";
+			return;
+		}
+
+		int fileIndex{ 1 };
+		std::string fileName{};
+		do
+		{
+			fileName = "sim_" + std::to_string(fileIndex) + ".csv";
+			++fileIndex;
+
+		} while (std::filesystem::exists(fileName));
+
+		std::ofstream outFile{ fileName };
+		if (!outFile.is_open())
+		{
+			std::cout << "Error: could not open!";
+			return;
+		}
+
+		outFile << "time_s,pos_x,pos_y,pos_z,vel_x,vel_y,vel_z,speed_ms,"
+			<< "acc_x,acc_y,acc_z,g_force,orient_x,orient_y,orient_z,"
+			<< "ang_vel_x,ang_vel_y,ang_vel_z,ang_speed,air_density,temp_k,pressure_pa\n";
+
+		outFile << std::fixed << std::setprecision(6);
+
+		for (const DataFrame& row : history)
+		{
+			outFile << row.time << ','
+				<< row.position.x << ',' << row.position.y << ',' << row.position.z << ','
+				<< row.velocity.x << ',' << row.velocity.y << ',' << row.velocity.z << ','
+				<< row.speed << ','
+				<< row.acceleration.x << ',' << row.acceleration.y << ',' << row.acceleration.z << ','
+				<< row.gForce << ','
+				<< row.orientation.x << ',' << row.orientation.y << ',' << row.orientation.z << ','
+				<< row.angularVelocity.x << ',' << row.angularVelocity.y << ',' << row.angularVelocity.z << ','
+				<< row.angularSpeed << ','
+				<< row.airDensity << ','
+				<< row.temperature << ','
+				<< row.pressure << '\n';
+		}
+
+		outFile.close();
+
+		std::cout << "Exported " << history.size() << " data points to " << std::filesystem::absolute(fileName).string() << '\n';
+	}
+
 public:
 
 	App() = default;
@@ -273,6 +332,8 @@ public:
 
 		PhysicsWorld world{ selection };
 
+		tempObject.setAcceleration(-world.getPlanet().getGravity(tempObject.getPosition().y));
+
 		world.addObject(tempObject);
 
 		const PhysicsObject& object{ world.getObjects()[0] };
@@ -285,16 +346,49 @@ public:
 				break;
 			}
 
-			if (counter >= printInterval)
+			if (printCounter >= printInterval)
 			{
 				std::cout << "Object at altitude " << object.getPosition().y << "m flying at " << object.getVelocity().magnitude() << "ms having flown for " << timeElapsed << " seconds\n";
-				counter -= printInterval;
+				printCounter -= printInterval;
 			}
 
-			counter += dt;
+			if (recordCounter >= recordInterval)
+			{
+
+				double time{timeElapsed};
+
+				Vec3 position{ object.getPosition() };
+
+				Vec3 velocity{ object.getVelocity() };
+
+				double speed{ object.getVelocity().magnitude() };
+
+				Vec3 acceleration{ object.getAcceleration() };
+
+				double gForce{ (acceleration - world.getPlanet().getGravity(object.getPosition().y)).magnitude() / 9.80665 };
+
+				Vec3 orientation{ object.getOrientation() };
+				Vec3 angularVelocity{ object.getAngularVelocity() };
+
+				double angularSpeed{ object.getAngularVelocity().magnitude() };
+
+				double airDensity{ world.getPlanet().getAirDensity(object.getPosition().y) };
+				double temperature{ world.getPlanet().getTemperature(object.getPosition().y) };
+				double pressure{world.getPlanet().getPressure(object.getPosition().y) };
+
+				history.push_back({ time, position, velocity, speed, acceleration, gForce, orientation, angularVelocity, angularSpeed, airDensity, temperature, pressure });
+
+				recordCounter -= recordInterval;
+			}
+
+			printCounter += dt;
+			recordCounter += dt;
 			timeElapsed += dt;
+
 
 			world.step(dt);
 		}
+
+		exportToCSV();
 	}
 };

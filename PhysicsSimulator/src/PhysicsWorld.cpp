@@ -53,6 +53,4 @@ void PhysicsWorld::step(double dt) noexcept
 		obj.integrate(dt);
 	}
 
-	++stepCount;
-	elapsedTime = static_cast<double>(stepCount) * dt;
 }
