@@ -134,7 +134,6 @@ public:
 		{
 			if (object.getPosition().y <= 0.0 && object.getVelocity().y <= 0)
 			{
-				std::cout << "Object landed!\n";
 				break;
 			}
 
@@ -160,6 +159,15 @@ public:
 		}
 
 		recordData(object, world);
+
+		DataFrame final{ history.back() };
+
+		double speed{ final.velocity.magnitude() };
+		double mass{ object.getMass() };
+
+		double energy{ 0.5 * mass * (speed * speed) };
+
+		std::cout << "Object landed at " << timeElapsed << "while moving at " << speed << " ms releasing " << energy << " joules of energy!";
 
 		exportToCSV();
 	}
