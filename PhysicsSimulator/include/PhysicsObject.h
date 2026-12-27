@@ -2,6 +2,22 @@
 #include "Vec3.h"
 #include <cassert>
 
+struct State
+{
+	Vec3 position{};
+	Vec3 velocity{};
+	Vec3 orientation{};
+	Vec3 angularVelocity{};
+};
+
+struct Derivative
+{
+	Vec3 dPosition{};
+	Vec3 dVelocity{};
+	Vec3 dOrientation{};
+	Vec3 dAngularVelocity{};
+};
+
 class PhysicsObject
 {
 private:
@@ -12,8 +28,6 @@ private:
 
 	Vec3 acceleration{};
 
-	Vec3 forceAccumulator{};
-
 	double mass{ 1.0 };
 
 	//angular state
@@ -21,8 +35,6 @@ private:
 	Vec3 orientation{ 0.0, 1.0, 0.0 };
 
 	Vec3 angularVelocity{};
-
-	Vec3 torqueAccumulator{};
 
 	double momentOfInertia{ 1.0 };
 
@@ -78,11 +90,10 @@ public:
 	void setPosition(const Vec3& newPosition) { position = newPosition; }
 	void setVelocity(const Vec3& newVelocity) { velocity = newVelocity; }
 	void setAcceleration(const Vec3& newAcceleration) { acceleration = newAcceleration; }
-
-	void applyForce(const Vec3& force) noexcept;
-	void applyTorque(const Vec3& torque) noexcept;
-	void applyForceAtPoint(const Vec3& force, const Vec3& offsetFromCenter) noexcept;
+	
 	[[nodiscard]] double getEffectiveArea(const Vec3& airDirection) const noexcept;
-	void integrate(double dt) noexcept;
 	void zeroOut() noexcept;
+
+	[[nodiscard]] State getState() const noexcept;
+	void applyState(const State& newState, const Vec3& finalAcceleration) noexcept;
 };

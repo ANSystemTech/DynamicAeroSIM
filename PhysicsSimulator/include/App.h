@@ -79,6 +79,33 @@ private:
 		std::cout << "Exported " << history.size() << " data points to " << std::filesystem::absolute(fileName).string() << '\n';
 	}
 
+	void recordData(const PhysicsObject& object, const PhysicsWorld& world)
+	{
+		double time{ timeElapsed };
+
+		Vec3 position{ object.getPosition() };
+
+		Vec3 velocity{ object.getVelocity() };
+
+		double speed{ object.getVelocity().magnitude() };
+
+		Vec3 acceleration{ object.getAcceleration() };
+
+		double gForce{ (acceleration - world.getPlanet().getGravity(object.getPosition().y)).magnitude() / 9.80665 };
+
+		Vec3 orientation{ object.getOrientation() };
+		Vec3 angularVelocity{ object.getAngularVelocity() };
+
+		double angularSpeed{ object.getAngularVelocity().magnitude() };
+
+		double airDensity{ world.getPlanet().getAirDensity(object.getPosition().y) };
+		double temperature{ world.getPlanet().getTemperature(object.getPosition().y) };
+		double pressure{ world.getPlanet().getPressure(object.getPosition().y) };
+
+		history.push_back({ time, position, velocity, speed, acceleration, gForce, orientation, angularVelocity,
+			angularSpeed, airDensity, temperature, pressure });
+	}
+
 public:
 
 	App() = default;
@@ -95,11 +122,13 @@ public:
 
 		PhysicsWorld world{ selection };
 
-		tempObject.setAcceleration(-world.getPlanet().getGravity(tempObject.getPosition().y));
+		tempObject.setAcceleration(world.getPlanet().getGravity(tempObject.getPosition().y));
 
 		world.addObject(tempObject);
 
 		const PhysicsObject& object{ world.getObjects()[0] };
+
+		recordData(object, world);
 
 		while (true)
 		{
@@ -117,29 +146,7 @@ public:
 
 			if (recordCounter >= recordInterval)
 			{
-
-				double time{timeElapsed};
-
-				Vec3 position{ object.getPosition() };
-
-				Vec3 velocity{ object.getVelocity() };
-
-				double speed{ object.getVelocity().magnitude() };
-
-				Vec3 acceleration{ object.getAcceleration() };
-
-				double gForce{ (acceleration - world.getPlanet().getGravity(object.getPosition().y)).magnitude() / 9.80665 };
-
-				Vec3 orientation{ object.getOrientation() };
-				Vec3 angularVelocity{ object.getAngularVelocity() };
-
-				double angularSpeed{ object.getAngularVelocity().magnitude() };
-
-				double airDensity{ world.getPlanet().getAirDensity(object.getPosition().y) };
-				double temperature{ world.getPlanet().getTemperature(object.getPosition().y) };
-				double pressure{world.getPlanet().getPressure(object.getPosition().y) };
-
-				history.push_back({ time, position, velocity, speed, acceleration, gForce, orientation, angularVelocity, angularSpeed, airDensity, temperature, pressure });
+				recordData(object, world);
 
 				recordCounter -= recordInterval;
 			}
@@ -151,6 +158,8 @@ public:
 
 			world.step(dt);
 		}
+
+		recordData(object, world);
 
 		exportToCSV();
 	}

@@ -6,6 +6,8 @@
 #include <numbers>
 #include <stdexcept>
 #include <type_traits>
+#include <iostream>
+#include <vector>
 
 class InputSystem
 {

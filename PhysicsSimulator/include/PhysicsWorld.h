@@ -11,7 +11,7 @@ private:
 
 	std::vector<PhysicsObject> objects{};
 
-
+	[[nodiscard]] Derivative evaluate(const PhysicsObject& obj, const State& initialState, double stepDt, const Derivative& previous) const noexcept;
 public:
 
 	explicit PhysicsWorld(const Planet& planetT) noexcept
