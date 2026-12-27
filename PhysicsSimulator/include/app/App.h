@@ -1,6 +1,6 @@
 #pragma once
-#include "PhysicsWorld.h"
-#include "Vec3.h"
+#include "../physics/PhysicsWorld.h"
+#include "../math/Vec3.h"
 #include "DataFrame.h"
 #include "InputSystem.h"
 #include <iostream>
@@ -158,6 +158,8 @@ public:
 			world.step(dt);
 		}
 
+		world.step(dt);
+
 		recordData(object, world);
 
 		DataFrame final{ history.back() };
@@ -167,7 +169,7 @@ public:
 
 		double energy{ 0.5 * mass * (speed * speed) };
 
-		std::cout << "Object landed at " << timeElapsed << "while moving at " << speed << " ms releasing " << energy << " joules of energy!";
+		std::cout << "Object landed at " << timeElapsed << " while moving at " << speed << " ms releasing " << energy << " joules of energy!";
 
 		exportToCSV();
 	}

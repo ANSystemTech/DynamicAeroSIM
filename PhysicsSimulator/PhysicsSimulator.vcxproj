@@ -19,20 +19,20 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="src\main.cpp" />
-    <ClCompile Include="src\PhysicsObject.cpp" />
-    <ClCompile Include="src\PhysicsWorld.cpp" />
-    <ClCompile Include="src\Planet.cpp" />
+    <ClInclude Include="include\app\App.h" />
+    <ClInclude Include="include\app\DataFrame.h" />
+    <ClInclude Include="include\app\InputSystem.h" />
+    <ClInclude Include="include\math\Math.h" />
+    <ClInclude Include="include\math\Vec3.h" />
+    <ClInclude Include="include\physics\PhysicsObject.h" />
+    <ClInclude Include="include\physics\PhysicsWorld.h" />
+    <ClInclude Include="include\physics\Planet.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="include\App.h" />
-    <ClInclude Include="include\DataFrame.h" />
-    <ClInclude Include="include\InputSystem.h" />
-    <ClInclude Include="include\Math.h" />
-    <ClInclude Include="include\PhysicsObject.h" />
-    <ClInclude Include="include\PhysicsWorld.h" />
-    <ClInclude Include="include\Planet.h" />
-    <ClInclude Include="include\Vec3.h" />
+    <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\physics\PhysicsObject.cpp" />
+    <ClCompile Include="src\physics\PhysicsWorld.cpp" />
+    <ClCompile Include="src\physics\Planet.cpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>

@@ -1,4 +1,4 @@
-#include "../include/PhysicsObject.h"
+#include "../../include/physics/PhysicsObject.h"
 #include <cassert>
 #include <algorithm>
 #include <cmath>

@@ -1,7 +1,7 @@
 #pragma once
-#include "Vec3.h"
-#include "PhysicsObject.h"
-#include "Planet.h"
+#include "../math/Vec3.h"
+#include "../physics/PhysicsObject.h"
+#include "../physics/Planet.h"
 #include <string>
 #include <numbers>
 #include <stdexcept>

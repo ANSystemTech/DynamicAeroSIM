@@ -1,5 +1,5 @@
-#include "../include/PhysicsWorld.h"
-#include "../include/Math.h"
+#include "../../include/physics/PhysicsWorld.h"
+#include "../../include/math/Math.h"
 
 void PhysicsWorld::addObject(const PhysicsObject& object)
 {

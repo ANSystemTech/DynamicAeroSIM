@@ -1,8 +1,8 @@
-#include "../include/Planet.h"
+#include "../../include/physics/Planet.h"
+#include "../../include/math/Math.h"
 #include <algorithm>
 #include <cmath>
 #include <vector>
-#include "../include/Math.h"
 
 Planet Planet::createEarth(const Vec3& surfaceWind) noexcept
 {
