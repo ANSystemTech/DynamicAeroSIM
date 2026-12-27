@@ -50,5 +50,8 @@
     <ClInclude Include="include\DataFrame.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="include\InputSystem.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
