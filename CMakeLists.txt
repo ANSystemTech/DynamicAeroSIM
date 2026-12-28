@@ -10,7 +10,7 @@ add_executable(PhysicsSimulator
     PhysicsSimulator/src/physics/PhysicsObject.cpp
     PhysicsSimulator/src/physics/PhysicsWorld.cpp
     PhysicsSimulator/src/physics/Planet.cpp
- "PhysicsSimulator/include/math/Quaternion.h")
+ "PhysicsSimulator/include/math/Quaternion.h" "PhysicsSimulator/include/math/Mat3.h")
 
 target_include_directories(PhysicsSimulator PRIVATE PhysicsSimulator/include)
 

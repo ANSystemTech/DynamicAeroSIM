@@ -1,6 +1,7 @@
 #pragma once
 #include "Math.h"
 #include "Vec3.h"
+#include "Mat3.h"
 #include <cmath>
 #include <cassert>
 #include <ostream>
@@ -150,6 +151,26 @@ struct Quaternion
 		Quaternion omegaQ{ 0.0, angularVelocityWorld.x, angularVelocityWorld.y, angularVelocityWorld.z };
 
 		return (omegaQ * (*this)) * 0.5;
+	}
+
+	[[nodiscard]] constexpr Mat3 toMat3() const noexcept
+	{
+		double xx{ x * x };
+		double yy{ y * y };
+		double zz{ z * z };
+		double xy{ x * y };
+		double xz{ x * z };
+		double yz{ y * z };
+		double wx{ w * x };
+		double wy{ w * y };
+		double wz{ w * z };
+
+		return Mat3
+		(
+			1.0 - 2.0 * (yy + zz), 2.0 * (xy - wz), 2.0 * (xz + wy),
+			2.0 * (xy + wz), 1.0 - 2.0 * (xx + zz), 2.0 * (yz - wx),
+			2.0 * (xz - wy), 2.0 * (yz + wx), 1.0 - 2.0 * (xx + yy)
+		);
 	}
 
 	friend std::ostream& operator<<(std::ostream& os, const Quaternion& q)
