@@ -18,7 +18,7 @@ Planet Planet::createEarth(const Vec3& surfaceWind) noexcept
 		{ 71000.0, 214.65, -0.0020, 3.96 }
 	} ;
 
-	return Planet(9.80665, 6371000.0, 287.05287, 86000.0, surfaceWind, layers);
+	return Planet(9.80665, 6371000.0, 287.05287, 86000.0, surfaceWind, 1.4, layers);
 }
 
 const AtmosphericLayer& Planet::getLayerAt(double altitude) const noexcept
@@ -123,4 +123,16 @@ Vec3 Planet::getWind(double altitude) const noexcept
 	double totalMultiplier{ std::max(0.05, (boundaryFactor + jetBoost) * altitudeTaper) };
 
 	return baseWind * totalMultiplier;
+}
+
+double Planet::getSpeedOfSound(double altitude) const noexcept
+{
+	double temp{ getTemperature(altitude) };
+
+	if (altitude >= maxAtmosphericAltitude || temp <= 0.0)
+	{
+		return 0.0;
+	}
+
+	return std::sqrt(adiabaticIndex * gasConstant * temp);
 }

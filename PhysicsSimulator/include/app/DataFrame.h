@@ -1,5 +1,6 @@
 #pragma once
 #include "math/Vec3.h"
+#include "math/Quaternion.h"
 
 struct DataFrame
 {
@@ -23,4 +24,7 @@ struct DataFrame
 	double airDensity{};
 	double temperature{};
 	double pressure{};
+
+	double mach{};
+	double effectiveC_d{};
 };

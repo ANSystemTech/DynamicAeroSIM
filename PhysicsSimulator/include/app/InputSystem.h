@@ -93,6 +93,7 @@ private:
 			double radius{};
 			double gasConstant{};
 			double maxAtmosphericAltitude{};
+			double adiabaticIndex{};
 
 			int layersAmount{};
 
@@ -102,6 +103,7 @@ private:
 			getInput(radius, "Input planet radius: ", 1000.0, 699110000.0);
 			getInput(gasConstant, "Input specific gas constant: ", 0.1, 10000.0);
 			getInput(maxAtmosphericAltitude, "Input maximum atmospheric altitude: ", 0.0, 1000000.0);
+			getInput(adiabaticIndex, "Input adiabatic index: ", 0.01, 10000.0);
 
 			double x{}, y{}, z{};
 
@@ -135,7 +137,7 @@ private:
 				layers.push_back({ baseAltitude, baseTemperature, lapseRate, basePressure });
 			}
 
-			return Planet{ surfaceGravity, radius, gasConstant, maxAtmosphericAltitude, wind, layers };
+			return Planet{ surfaceGravity, radius, gasConstant, maxAtmosphericAltitude, wind, adiabaticIndex, layers };
 		}
 	}
 
@@ -148,6 +150,9 @@ private:
 		Mat3 inertiaBody{};
 		double dragCoefficient{};
 		double baseArea{};
+
+		double waveDragBoost{};
+		double hypersonicBoost{};
 
 		getInput(choice, message, 1, 5);
 
@@ -165,6 +170,8 @@ private:
 			inertiaBody = Mat3::diagonal(I, I, I);
 			dragCoefficient = 0.47;
 			baseArea = std::numbers::pi * (radius * radius);
+			waveDragBoost = 0.30;
+			hypersonicBoost = 0.95;
 		}
 		else if (choice == 2)
 		{
@@ -182,6 +189,8 @@ private:
 			inertiaBody = Mat3::diagonal(Ixx, Iyy, Izz);
 			dragCoefficient = 1.28;
 			baseArea = (sideLength * sideLength);
+			waveDragBoost = 0.15;
+			hypersonicBoost = 0.40;
 		}
 		else if (choice == 3)
 		{
@@ -201,6 +210,8 @@ private:
 			inertiaBody = Mat3::diagonal(Ixx, Iyy, Izz);
 			dragCoefficient = 0.82;
 			baseArea = std::numbers::pi * (radius * radius);
+			waveDragBoost = 0.25;
+			hypersonicBoost = 0.80;
 		}
 		else if (choice == 4)
 		{
@@ -216,6 +227,8 @@ private:
 			inertiaBody = Mat3::diagonal(I, I, I);
 			dragCoefficient = 1.05;
 			baseArea = (sideLength * sideLength);
+			waveDragBoost = 0.20;
+			hypersonicBoost = 0.50;
 		}
 		else if (choice == 5)
 		{
@@ -227,17 +240,24 @@ private:
 			double Iyy{};
 			double Izz{};
 
+			double waveDragBoostT{};
+			double hyperSonicBoostT{};
+
 			getInput(massT, "Input mass: ", 0.01, 10000000.0);
 			getInput(Ixx, "Input moment of inertia around X axis: ", 0.001, 100000000.0);
 			getInput(Iyy, "Input moment of inertia around Y axis: ", 0.001, 100000000.0);
 			getInput(Izz, "Input moment of inertia around Z axis: ", 0.001, 100000000.0);
 			getInput(dragCoefficientT, "Input drag coefficient: ", 0.000001, 10000.0);
 			getInput(baseAreaT, "Input base area facing the airflow: ", 0.001, 10000.0);
+			getInput(waveDragBoostT, "Input wave drag boost: ", 0.0, 1000.0);
+			getInput(hyperSonicBoostT, "Input hypersonic drag boost: ", 0.0, 1000.0);
 
 			mass = massT;
 			inertiaBody = Mat3::diagonal(Ixx, Iyy, Izz);
 			dragCoefficient = dragCoefficientT;
 			baseArea = baseAreaT;
+			waveDragBoost = waveDragBoostT;
+			hypersonicBoost = hyperSonicBoostT;
 		}
 
 		double altitude{};
@@ -266,7 +286,8 @@ private:
 			isSphere = true;
 		}
 
-		return PhysicsObject(position, velocity, mass, orientation, angularVelocity, inertiaBody, dragCoefficient, baseArea, isSphere);
+		return PhysicsObject(position, velocity, mass, orientation, angularVelocity, inertiaBody,
+			dragCoefficient, baseArea, isSphere, waveDragBoost, hypersonicBoost);
 	}
 public:
 

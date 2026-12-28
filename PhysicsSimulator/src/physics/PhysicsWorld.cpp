@@ -29,6 +29,16 @@ Derivative PhysicsWorld::evaluate(const PhysicsObject& obj, const State& initial
 	double speedSq{ relativeVel.magnitudeSquared() };
 	double rho{ planet.getAirDensity(h) };
 
+	double speedOfSound{ planet.getSpeedOfSound(h) };
+	double mach{ 0.0 };
+
+	if (speedOfSound > 0.0)
+	{
+		mach = std::sqrt(speedSq) / speedOfSound;
+	}
+
+	double C_d{ obj.getEffectiveDragCoefficient(mach) };
+
 	if (speedSq > 0.0)
 	{
 		double area{ obj.getBaseArea() * std::max(0.05, std::abs(forwardWorld.dot(relativeVel.normalised()))) };
@@ -38,7 +48,7 @@ Derivative PhysicsWorld::evaluate(const PhysicsObject& obj, const State& initial
 			area = obj.getBaseArea();
 		}
 
-		double dragMag{ 0.5 * rho * speedSq * obj.getDragCoefficient() * area };
+		double dragMag{ 0.5 * rho * speedSq * C_d * area };
 		Vec3 dragForce{ -relativeVel.normalised() * dragMag };
 		totalForce += dragForce;
 

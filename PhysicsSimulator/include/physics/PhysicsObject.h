@@ -46,16 +46,22 @@ private:
 
 	bool isSphere{};
 
+	double waveDragBoost{};
+	double hypersonicBoost{};
+
 public:
 
 	PhysicsObject() noexcept =  default;
 
-	PhysicsObject(double massT, const Mat3& inertiaBodyT, double dragCoefficientT, double baseAreaT, bool isSphereT) noexcept
+	PhysicsObject(double massT, const Mat3& inertiaBodyT, double dragCoefficientT, double baseAreaT,
+		bool isSphereT, double waveDragBoostT, double hypersonicBoostT) noexcept
 		: mass{ massT }
 		, inertiaBody{ inertiaBodyT }
 		, dragCoefficient{ dragCoefficientT }
 		, baseArea{ baseAreaT }
 		, isSphere{ isSphereT }
+		, waveDragBoost{ waveDragBoostT }
+		, hypersonicBoost{ hypersonicBoostT }
 	{
 		assert(mass > 0.0);
 		inverseInertiaBody = inertiaBody.inverseDiagonal();
@@ -65,7 +71,7 @@ public:
 	(
 		const Vec3& positionT, const Vec3& velocityT, double massT, 
 		const Quaternion& orientationT, const Vec3& angularVelocityT, const Mat3& inertiaBodyT,
-		double dragCoefficientT, double baseAreaT, bool isSphereT
+		double dragCoefficientT, double baseAreaT, bool isSphereT, double waveDragBoostT, double hypersonicBoostT
 	) noexcept
 		: position{ positionT }
 		, velocity{ velocityT }
@@ -76,6 +82,8 @@ public:
 		, dragCoefficient{ dragCoefficientT }
 		, baseArea{ baseAreaT }
 		, isSphere{ isSphereT }
+		, waveDragBoost{ waveDragBoostT }
+		, hypersonicBoost{ hypersonicBoostT }
 	{
 		assert(mass > 0.0);
 		inverseInertiaBody = inertiaBody.inverseDiagonal();
@@ -98,6 +106,7 @@ public:
 	void setAcceleration(const Vec3& newAcceleration) { acceleration = newAcceleration; }
 	
 	[[nodiscard]] double getEffectiveArea(const Vec3& airDirection) const noexcept;
+	[[nodiscard]] double getEffectiveDragCoefficient(double mach) const noexcept;
 	void zeroOut() noexcept;
 	[[nodiscard]] Vec3 getForwardDirection() const noexcept;
 	[[nodiscard]] State getState() const noexcept;

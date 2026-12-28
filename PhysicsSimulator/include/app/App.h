@@ -54,7 +54,7 @@ private:
 
 		outFile << "time_s,pos_x,pos_y,pos_z,vel_x,vel_y,vel_z,speed_ms,"
 			<< "acc_x,acc_y,acc_z,g_force,quat_w,quat_x,quat_y,quat_z,"
-			<< "ang_vel_x,ang_vel_y,ang_vel_z,ang_speed,air_density,temp_k,pressure_pa\n";
+			<< "ang_vel_x,ang_vel_y,ang_vel_z,ang_speed,air_density,temp_k,pressure_pa,mach_m,effect_cd\n";
 
 		outFile << std::fixed << std::setprecision(6);
 
@@ -71,7 +71,7 @@ private:
 				<< row.angularSpeed << ','
 				<< row.airDensity << ','
 				<< row.temperature << ','
-				<< row.pressure << '\n';
+				<< row.pressure << ',' << row.mach << ',' << row.effectiveC_d << '\n';
 		}
 
 		outFile.close();
@@ -81,6 +81,8 @@ private:
 
 	void recordData(const PhysicsObject& object, const PhysicsWorld& world)
 	{
+		double h{ object.getPosition().y };
+
 		double time{ timeElapsed };
 
 		Vec3 position{ object.getPosition() };
@@ -91,19 +93,32 @@ private:
 
 		Vec3 acceleration{ object.getAcceleration() };
 
-		double gForce{ (acceleration - world.getPlanet().getGravity(object.getPosition().y)).magnitude() / 9.80665 };
+		double gForce{ (acceleration - world.getPlanet().getGravity(h)).magnitude() / 9.80665 };
 
 		Quaternion orientation{ object.getOrientation() };
 		Vec3 angularVelocity{ object.getAngularVelocity() };
 
 		double angularSpeed{ object.getAngularVelocity().magnitude() };
 
-		double airDensity{ world.getPlanet().getAirDensity(object.getPosition().y) };
-		double temperature{ world.getPlanet().getTemperature(object.getPosition().y) };
-		double pressure{ world.getPlanet().getPressure(object.getPosition().y) };
+		double airDensity{ world.getPlanet().getAirDensity(h) };
+		double temperature{ world.getPlanet().getTemperature(h) };
+		double pressure{ world.getPlanet().getPressure(h) };
+
+		double speedOfSound{ world.getPlanet().getSpeedOfSound(h) };
+
+		double airSpeed{ (velocity - world.getPlanet().getWind(h)).magnitude() };
+
+		double mach{ 0.0 };
+
+		if (speedOfSound > 0.0)
+		{
+			mach = airSpeed / speedOfSound;
+		}
+
+		double cd{ object.getEffectiveDragCoefficient(mach) };
 
 		history.push_back({ time, position, velocity, speed, acceleration, gForce, orientation, angularVelocity,
-			angularSpeed, airDensity, temperature, pressure });
+			angularSpeed, airDensity, temperature, pressure, mach, cd });
 	}
 
 public:
@@ -137,9 +152,23 @@ public:
 				break;
 			}
 
+			
+
 			if (printCounter >= printInterval)
 			{
-				std::cout << "Object at altitude " << object.getPosition().y << "m flying at " << object.getVelocity().magnitude() << "ms having flown for " << timeElapsed << " seconds\n";
+				double speedofSound{ world.getPlanet().getSpeedOfSound(object.getPosition().y) };
+
+				double mach{0.0};
+
+				if (speedofSound > 0.0)
+				{
+					mach = object.getVelocity().magnitude() / speedofSound;
+				}
+
+				std::cout << "Object at altitude " << object.getPosition().y <<
+					"m flying at " << object.getVelocity().magnitude() << "ms (Mach " <<  mach 
+					<< ") having flown for " << timeElapsed << " seconds\n";
+
 				printCounter -= printInterval;
 			}
 
