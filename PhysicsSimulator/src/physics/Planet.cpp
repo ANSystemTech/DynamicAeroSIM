@@ -1,8 +1,9 @@
-#include "../../include/physics/Planet.h"
-#include "../../include/math/Math.h"
+#include "physics/Planet.h"
+#include "math/Math.h"
 #include <algorithm>
 #include <cmath>
 #include <vector>
+#include <cassert>
 
 Planet Planet::createEarth(const Vec3& surfaceWind) noexcept
 {
@@ -85,7 +86,7 @@ double Planet::getPressure(double altitude) const noexcept
 
 	double exponent{ -surfaceGravity / (gasConstant * layer.lapseRate) };
 
-	return std::max(1.0, layer.basePressure * std::pow(temp / layer.baseTemperature, exponent));
+	return std::max(0.0, layer.basePressure * std::pow(temp / layer.baseTemperature, exponent));
 }
 
 double Planet::getAirDensity(double altitude) const noexcept
@@ -98,6 +99,8 @@ double Planet::getAirDensity(double altitude) const noexcept
 	double temp{ getTemperature(altitude) };
 	double pressure{ getPressure(altitude) };
 	
+	assert(temp != 0.0);
+
 	return pressure / (gasConstant * temp);
 }
 

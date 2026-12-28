@@ -1,5 +1,5 @@
-#include "../../include/physics/PhysicsWorld.h"
-#include "../../include/math/Math.h"
+#include "physics/PhysicsWorld.h"
+#include "math/Math.h"
 
 void PhysicsWorld::addObject(const PhysicsObject& object)
 {
@@ -27,11 +27,8 @@ Derivative PhysicsWorld::evaluate(const PhysicsObject& obj, const State& initial
 
 	if (speedSq > 0.0)
 	{
-		double area{ obj.getBaseArea() };
-		if (!obj.getIsSphere() && !relativeVel.equals(Vec3{}))
-		{
-			area *= std::max(0.05, std::abs(s.orientation.dot(relativeVel.normalised())));
-		}
+		double area{ obj.getEffectiveArea(relativeVel) };
+		
 
 		double dragMag{ 0.5 * rho * speedSq * obj.getDragCoefficient() * area };
 		Vec3 dragForce{ -relativeVel.normalised() * dragMag };

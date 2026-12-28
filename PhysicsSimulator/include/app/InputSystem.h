@@ -1,7 +1,7 @@
 #pragma once
-#include "../math/Vec3.h"
-#include "../physics/PhysicsObject.h"
-#include "../physics/Planet.h"
+#include "math/Vec3.h"
+#include "physics/PhysicsObject.h"
+#include "physics/Planet.h"
 #include <string>
 #include <numbers>
 #include <stdexcept>
@@ -109,7 +109,7 @@ private:
 
 			Vec3 wind{ x, y, z };
 
-			getInput(layersAmount, "Input amount of atmospheric layers: ", 0, 20);
+			getInput(layersAmount, "Input amount of atmospheric layers: ", 1, 20);
 
 			for (int i{ 1 }; i <= layersAmount; ++i)
 			{
