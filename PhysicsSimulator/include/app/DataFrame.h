@@ -27,4 +27,6 @@ struct DataFrame
 
 	double mach{};
 	double effectiveC_d{};
+
+	double dt{};
 };

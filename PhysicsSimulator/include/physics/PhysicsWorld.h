@@ -19,7 +19,7 @@ public:
 	{ }
 
 	void addObject(const PhysicsObject& object);
-	void step(double dt) noexcept;
+	double step(double& dt) noexcept;
 
 	[[nodiscard]] const std::vector<PhysicsObject>& getObjects() const noexcept { return objects; }
 	[[nodiscard]] const Planet& getPlanet() const noexcept { return planet; }

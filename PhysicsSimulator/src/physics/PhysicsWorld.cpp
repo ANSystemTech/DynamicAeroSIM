@@ -82,8 +82,13 @@ Derivative PhysicsWorld::evaluate(const PhysicsObject& obj, const State& initial
 	return output;
 }
 
-void PhysicsWorld::step(double dt) noexcept
+double PhysicsWorld::step(double& dt) noexcept
 {
+	constexpr double minDt{ 1e-6 };
+	constexpr double maxDt{ 0.05 };
+	constexpr double absTol{ 1e-6 };
+	constexpr double relTol{ 1e-6 };
+
 	for (PhysicsObject& obj : objects)
 	{
 		double h{ obj.getPosition().y };
@@ -96,25 +101,67 @@ void PhysicsWorld::step(double dt) noexcept
 			continue;
 		}
 
-		State initial{ obj.getState() };
+		while (true)
+		{
+			State initial{ obj.getState() };
 
-		Derivative k1{ evaluate(obj, initial, 0.0, Derivative{}) };
-		Derivative k2{ evaluate(obj, initial, dt * 0.5, k1) };
-		Derivative k3{ evaluate(obj, initial, dt * 0.5, k2) };
-		Derivative k4{ evaluate(obj, initial, dt, k3) };
+			Derivative k1{ evaluate(obj, initial, 0.0, Derivative{}) };
+			Derivative k2{ evaluate(obj, initial, dt, k1 * (1.0 / 5.0)) };
+			Derivative k3{ evaluate(obj, initial, dt, k1 * (3.0 / 40.0) + k2 * (9.0 / 40.0)) };
+			Derivative k4{ evaluate(obj, initial, dt, k1 * (44.0 / 45.0) + k2 * (-56.0 / 15.0)
+				+ k3 * (32.0 / 9.0)) };
+			Derivative k5{ evaluate(obj, initial, dt, k1 * (19372.0 / 6561.0) + k2 * (-25360.0 / 2187.0)
+				+ k3 * (64448.0 / 6561.0) + k4 * (-212.0 / 729.0)) };
+			Derivative k6{ evaluate(obj, initial, dt, k1 * (9017.0 / 3168.0) + k2 * (-355.0 / 33.0)
+				+ k3 * (46732.0 / 5247.0) + k4 * (49.0 / 176.0) + k5 * (-5103.0 / 18656.0)) };
 
-		Vec3 dPos{ (k1.dPosition + (2.0 * k2.dPosition) + (2.0 * k3.dPosition) + k4.dPosition) / 6.0 };
-		Vec3 dVel{ (k1.dVelocity + (2.0 * k2.dVelocity) + (2.0 * k3.dVelocity) + k4.dVelocity) / 6.0 };
-		Quaternion dOri{ (k1.dOrientation + (2.0 * k2.dOrientation) + (2.0 * k3.dOrientation) + k4.dOrientation) / 6.0 };
-		Vec3 dAng{ (k1.dAngularVelocity + (2.0 * k2.dAngularVelocity) + (2.0 * k3.dAngularVelocity) + k4.dAngularVelocity) / 6.0 };
 
-		State next{};
+			Derivative d5{ k1 * (35.0 / 384.0) + k3 * (500.0 / 1113.0) + k4 * (125.0 / 192.0)
+				+ k5 * (-2187.0 / 6784.0) + k6 * (11.0 / 84.0) };
 
-		next.position = initial.position + dPos * dt;
-		next.velocity = initial.velocity + dVel * dt;
-		next.orientation = (initial.orientation + dOri * dt).normalised();
-		next.angularVelocity = initial.angularVelocity + dAng * dt;
+			State next5{};
 
-		obj.applyState(next, dVel);
+			next5.position = initial.position + d5.dPosition * dt;
+			next5.velocity = initial.velocity + d5.dVelocity * dt;
+			next5.orientation = (initial.orientation + d5.dOrientation * dt).normalised();
+			next5.angularVelocity = initial.angularVelocity + d5.dAngularVelocity * dt;
+
+			Derivative k7{ evaluate(obj, initial, dt, d5) };
+
+			Derivative d4{ k1 * (5179.0 / 57600.0) + k3 * (7571.0 / 16695.0)
+				+ k4 * (393.0 / 640.0) + k5 * (-92097.0 / 339200.0)
+				+ k6 * (187.0 / 2100.0) + k7 * (1.0 / 40.0) };
+
+			Vec3 errorPos{ (d5.dPosition - d4.dPosition) * dt };
+			Vec3 errorVel{ (d5.dVelocity - d4.dVelocity) * dt };
+
+			double scalePos{ absTol + relTol * std::max(initial.position.magnitude(), next5.position.magnitude()) };
+			double scaleVel{ absTol + relTol * std::max(initial.velocity.magnitude(), next5.velocity.magnitude()) };
+
+			double errRatio{ std::max((errorPos.magnitude() / scalePos), (errorVel.magnitude() / scaleVel)) };
+
+			double factor{ 2.0 };
+
+			factor = std::clamp(0.9 * std::pow(errRatio, -0.2), 0.2, 2.5);
+
+			if (errRatio > 0.0)
+			{
+				factor = std::clamp(0.9 * std::pow(errRatio, -0.2), 0.2, 2.5);
+			}
+
+			if (errRatio <= 1.0 || dt <= minDt)
+			{
+				double acceptedDt{ dt };
+				dt = std::clamp(dt * factor, minDt, maxDt);
+				obj.applyState(next5, d5.dVelocity);
+				return acceptedDt;
+			}
+			else
+			{
+				dt = std::max(minDt, dt * factor);
+			}
+		}
 	}
+
+	return dt;
 }

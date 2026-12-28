@@ -54,7 +54,7 @@ private:
 
 		outFile << "time_s,pos_x,pos_y,pos_z,vel_x,vel_y,vel_z,speed_ms,"
 			<< "acc_x,acc_y,acc_z,g_force,quat_w,quat_x,quat_y,quat_z,"
-			<< "ang_vel_x,ang_vel_y,ang_vel_z,ang_speed,air_density,temp_k,pressure_pa,mach_m,effect_cd\n";
+			<< "ang_vel_x,ang_vel_y,ang_vel_z,ang_speed,air_density,temp_k,pressure_pa,mach_m,effect_cd,dt\n";
 
 		outFile << std::fixed << std::setprecision(6);
 
@@ -71,7 +71,7 @@ private:
 				<< row.angularSpeed << ','
 				<< row.airDensity << ','
 				<< row.temperature << ','
-				<< row.pressure << ',' << row.mach << ',' << row.effectiveC_d << '\n';
+				<< row.pressure << ',' << row.mach << ',' << row.effectiveC_d << ',' << row.dt << '\n';
 		}
 
 		outFile.close();
@@ -79,7 +79,7 @@ private:
 		std::cout << "Exported " << history.size() << " data points to " << std::filesystem::absolute(fileName).string() << '\n';
 	}
 
-	void recordData(const PhysicsObject& object, const PhysicsWorld& world)
+	void recordData(const PhysicsObject& object, const PhysicsWorld& world, double realDt)
 	{
 		double h{ object.getPosition().y };
 
@@ -118,7 +118,7 @@ private:
 		double cd{ object.getEffectiveDragCoefficient(mach) };
 
 		history.push_back({ time, position, velocity, speed, acceleration, gForce, orientation, angularVelocity,
-			angularSpeed, airDensity, temperature, pressure, mach, cd });
+			angularSpeed, airDensity, temperature, pressure, mach, cd, realDt });
 	}
 
 public:
@@ -143,7 +143,7 @@ public:
 
 		const PhysicsObject& object{ world.getObjects()[0] };
 
-		recordData(object, world);
+		recordData(object, world, dt);
 
 		while (true)
 		{
@@ -151,8 +151,6 @@ public:
 			{
 				break;
 			}
-
-			
 
 			if (printCounter >= printInterval)
 			{
@@ -169,27 +167,33 @@ public:
 					"m flying at " << object.getVelocity().magnitude() << "ms (Mach " <<  mach 
 					<< ") having flown for " << timeElapsed << " seconds\n";
 
-				printCounter -= printInterval;
+				printCounter = 0.0;
 			}
+
+			
+
+			if (object.getPosition().y <= 50.0)
+			{
+				dt = std::min(0.001, dt);
+			}
+
+			double realDt{ world.step(dt) };
+
+			printCounter += realDt;
+			recordCounter += realDt;
+			timeElapsed += realDt;
 
 			if (recordCounter >= recordInterval)
 			{
-				recordData(object, world);
+				recordData(object, world, realDt);
 
-				recordCounter -= recordInterval;
+				recordCounter = 0.0;
 			}
-
-			printCounter += dt;
-			recordCounter += dt;
-			timeElapsed += dt;
-
-
-			world.step(dt);
 		}
 
 		world.step(dt);
 
-		recordData(object, world);
+		recordData(object, world, dt);
 
 		DataFrame final{};
 

@@ -39,6 +39,7 @@ public:
 	{ }
 
 	[[nodiscard]] static Planet createEarth(const Vec3& surfaceWind = Vec3{ 5.0, 0.0, 0.0 }) noexcept;
+	[[nodiscard]] static Planet createMars(const Vec3& surfaceWind = Vec3{ 5.0, 0.0, 0.0 }) noexcept;
 
 	[[nodiscard]] Vec3 getGravity(double altitude) const noexcept;
 	[[nodiscard]] double getTemperature(double altitude) const noexcept;

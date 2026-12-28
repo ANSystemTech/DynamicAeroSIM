@@ -73,7 +73,7 @@ private:
 
 		int userChoice{};
 
-		getInput(userChoice, "Select a preset 1. Earth 2. Custom : ", 1, 2);
+		getInput(userChoice, "Select a preset 1. Earth 2. Mars 3. Custom : ", 1, 3);
 
 		if (userChoice == 1)
 		{
@@ -86,6 +86,18 @@ private:
 			Vec3 wind{ x, y, z };
 
 			return Planet::createEarth(wind);
+		}
+		else if (userChoice == 2)
+		{
+			double x{}, y{}, z{};
+
+			getInput(x, "Input Wind Speed X velocity: ", -1000.0, 1000.0);
+			getInput(y, "Input Wind Speed Y velocity: ", -1000.0, 1000.0);
+			getInput(z, "Input Wind Speed Z velocity: ", -1000.0, 1000.0);
+
+			Vec3 wind{ x, y, z };
+
+			return Planet::createMars(wind);
 		}
 		else
 		{
@@ -143,7 +155,7 @@ private:
 
 	PhysicsObject getObject()
 	{
-		std::string message{ "Select an object  1. Solid sphere  2. Flat plane  3. Solid cylinder  4. Cube  5. Custom: " };
+		std::string message{ "Select an object  1. Solid sphere  2. Flat plane  3. Solid cylinder  4. Cube  5. Cylinder with cone  6. custom: " };
 		int choice{};
 
 		double mass{};
@@ -154,7 +166,7 @@ private:
 		double waveDragBoost{};
 		double hypersonicBoost{};
 
-		getInput(choice, message, 1, 5);
+		getInput(choice, message, 1, 6);
 
 		if (choice == 1)
 		{
@@ -231,6 +243,48 @@ private:
 			hypersonicBoost = 0.50;
 		}
 		else if (choice == 5)
+		{
+			double massT{};
+			double radius{};
+			double cylHeight{};
+			double coneHeight{};
+
+			getInput(massT, "Input mass: ", 0.01, 10000000.0);
+			getInput(radius, "Input radius: ", 0.001, 100000.0);
+			getInput(cylHeight, "Input height of cylinder: ", 0.001, 100000.0);
+			getInput(coneHeight, "Input height of cone: ", 0.001, 100000.0);
+
+			double cylVolume{ std::numbers::pi * (radius * radius) * cylHeight };
+			double coneVolume{ std::numbers::pi * (1.0 / 3.0) * (radius * radius) * coneHeight };
+			double totalVolume{ cylVolume + coneVolume };
+
+			double massOfCyl{ massT * (cylVolume / totalVolume) };
+			double massOfCone{ massT - massOfCyl };
+
+
+			double Iyy{ 0.5 * massOfCyl * (radius * radius) + (3.0 / 10.0) * massOfCone * (radius * radius) };
+			double Ixx{};
+			double Izz{};
+
+			double cylCm{ cylHeight * 0.5 };
+			double coneCm{ cylHeight + (coneHeight / 4.0) };
+
+			double totalCm{ (massOfCyl * cylCm + massOfCone * coneCm) / (massT) };
+
+			double Icyl{ (1.0 / 12.0) * massOfCyl * (3 * (radius * radius) + (cylHeight * cylHeight)) + massOfCyl * ((cylCm - totalCm) * (cylCm - totalCm)) };
+			double Icone{ massOfCone * ((3.0 / 20.0) * (radius * radius) + (3.0 / 80.0) * (coneHeight * coneHeight)) + massOfCone * ((coneCm - totalCm) * (coneCm - totalCm)) };
+
+			Ixx = Icyl + Icone;
+			Izz = Icyl + Icone;
+
+			mass = massT;
+			inertiaBody = Mat3::diagonal(Ixx, Iyy, Izz);
+			dragCoefficient = 0.25;
+			baseArea = std::numbers::pi * radius * radius;
+			waveDragBoost = 0.65;
+			hypersonicBoost = 1.10;
+		}
+		else
 		{
 			double massT{};
 			double dragCoefficientT{};

@@ -18,6 +18,28 @@ struct Derivative
 	Vec3 dVelocity{};
 	Quaternion dOrientation{ 0.0, 0.0, 0.0, 0.0 };
 	Vec3 dAngularVelocity{};
+
+	[[nodiscard]] constexpr friend Derivative operator+(const Derivative& a, const Derivative& b)
+	{
+		return
+		{
+			a.dPosition + b.dPosition,
+			a.dVelocity + b.dVelocity,
+			a.dOrientation + b.dOrientation,
+			a.dAngularVelocity + b.dAngularVelocity
+		};
+	}
+
+	[[nodiscard]] constexpr friend Derivative operator*(const Derivative& d, double scalar)
+	{
+		return
+		{
+			d.dPosition * scalar,
+			d.dVelocity * scalar,
+			d.dOrientation * scalar,
+			d.dAngularVelocity * scalar
+		};
+	}
 };
 
 class PhysicsObject

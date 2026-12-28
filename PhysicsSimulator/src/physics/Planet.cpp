@@ -16,9 +16,20 @@ Planet Planet::createEarth(const Vec3& surfaceWind) noexcept
 		{ 47000.0, 270.65, 0.0000, 110.91 },
 		{ 51000.0, 270.65, -0.0028, 66.94 },
 		{ 71000.0, 214.65, -0.0020, 3.96 }
-	} ;
+	};
 
 	return Planet(9.80665, 6371000.0, 287.05287, 86000.0, surfaceWind, 1.4, layers);
+}
+
+Planet Planet::createMars(const Vec3& surfaceWind) noexcept
+{
+	const std::vector<AtmosphericLayer> layers
+	{
+		{ 0.0, 242.15, -0.000998,  610.0 },
+		{ 7000.0, 235.16, -0.00222, 310.0 }
+	}; 
+
+	return Planet(3.72076, 3389500, 191.8, 120000.0, surfaceWind, 1.30, layers);
 }
 
 const AtmosphericLayer& Planet::getLayerAt(double altitude) const noexcept
