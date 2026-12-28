@@ -158,9 +158,7 @@ public:
 			world.step(dt);
 		}
 
-		world.step(dt);
-
-		recordData(object, world);
+		
 
 		DataFrame final{ history.back() };
 
@@ -170,6 +168,10 @@ public:
 		double energy{ 0.5 * mass * (speed * speed) };
 
 		std::cout << "Object landed at " << timeElapsed << " while moving at " << speed << " ms releasing " << energy << " joules of energy!";
+
+		world.step(dt);
+
+		recordData(object, world);
 
 		exportToCSV();
 	}
