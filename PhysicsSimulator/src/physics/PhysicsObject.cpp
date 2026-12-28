@@ -3,19 +3,20 @@
 #include <algorithm>
 #include <cmath>
 
+Vec3 PhysicsObject::getForwardDirection() const noexcept
+{
+	return orientation.rotate(Vec3{ 0.0, 1.0, 0.0 });
+}
+
 double PhysicsObject::getEffectiveArea(const Vec3& airDirection) const noexcept
 {
-	if (isSphere)
+	if (isSphere || airDirection.equals(Vec3{}))
 	{
 		return baseArea;
 	}
 
-	if (airDirection.equals(Vec3{}))
-	{
-		return baseArea;
-	}
-
-	return baseArea * std::max(0.05, std::abs((orientation.dot(airDirection.normalised()))));
+	Vec3 forwardWorld{ getForwardDirection() };
+	return baseArea * std::max(0.05, std::abs(forwardWorld.dot(airDirection.normalised())));
 }
 
 
@@ -39,3 +40,4 @@ void PhysicsObject::applyState(const State& newState, const Vec3& finalAccelerat
 	angularVelocity = newState.angularVelocity;
 	acceleration = finalAcceleration;
 }
+

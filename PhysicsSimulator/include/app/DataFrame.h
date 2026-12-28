@@ -15,7 +15,7 @@ struct DataFrame
 
 	double gForce{};
 
-	Vec3 orientation{};
+	Quaternion orientation{};
 	Vec3 angularVelocity{};
 	
 	double angularSpeed{};

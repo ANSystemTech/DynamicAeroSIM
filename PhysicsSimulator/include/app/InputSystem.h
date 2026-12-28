@@ -2,6 +2,8 @@
 #include "math/Vec3.h"
 #include "physics/PhysicsObject.h"
 #include "physics/Planet.h"
+#include "math/Quaternion.h"
+#include "math/Mat3.h"
 #include <string>
 #include <numbers>
 #include <stdexcept>
@@ -143,7 +145,7 @@ private:
 		int choice{};
 
 		double mass{};
-		double momentOfInertia{};
+		Mat3 inertiaBody{};
 		double dragCoefficient{};
 		double baseArea{};
 
@@ -157,8 +159,10 @@ private:
 			getInput(massT, "Input mass: ", 0.01, 10000000.0);
 			getInput(radius, "Input radius: ", 0.001, 100000.0);
 
+			double I{ (2.0 / 5.0) * massT * (radius * radius) };
+
 			mass = massT;
-			momentOfInertia = (2.0 / 5.0) * massT * (radius * radius);
+			inertiaBody = Mat3::diagonal(I, I, I);
 			dragCoefficient = 0.47;
 			baseArea = std::numbers::pi * (radius * radius);
 		}
@@ -170,8 +174,12 @@ private:
 			getInput(massT, "Input mass: ", 0.01, 10000000.0);
 			getInput(sideLength, "Input length of side: ", 0.001, 100000.0);
 
+			double Iyy{ (1.0 / 6.0) * massT * (sideLength * sideLength) };
+			double Ixx{ (1.0 / 12.0) * massT * (sideLength * sideLength) };
+			double Izz{ (1.0 / 12.0) * massT * (sideLength * sideLength) };
+
 			mass = massT;
-			momentOfInertia = (1.0 / 12.0) * massT * (sideLength * sideLength);
+			inertiaBody = Mat3::diagonal(Ixx, Iyy, Izz);
 			dragCoefficient = 1.28;
 			baseArea = (sideLength * sideLength);
 		}
@@ -185,8 +193,12 @@ private:
 			getInput(radius, "Input radius: ", 0.001, 100000.0);
 			getInput(height, "Input height of cylinder: ", 0.001, 100000.0);
 
+			double Iyy{ (1.0 / 2.0) * massT * (radius * radius) };
+			double Ixx{ (1.0 / 12.0) * massT * (3 * (radius * radius) + (height * height)) };
+			double Izz{ (1.0 / 12.0) * massT * (3 * (radius * radius) + (height * height)) };
+
 			mass = massT;
-			momentOfInertia = (1.0 / 12.0) * massT * (3 * (radius * radius) + (height * height));
+			inertiaBody = Mat3::diagonal(Ixx, Iyy, Izz);
 			dragCoefficient = 0.82;
 			baseArea = std::numbers::pi * (radius * radius);
 		}
@@ -198,25 +210,32 @@ private:
 			getInput(massT, "Input mass: ", 0.01, 10000000.0);
 			getInput(sideLength, "Input length of side: ", 0.001, 100000.0);
 
+			double I{ (1.0 / 6.0) * massT * (sideLength * sideLength) };
+
 			mass = massT;
-			momentOfInertia = (1.0 / 6.0) * massT * (sideLength * sideLength);
+			inertiaBody = Mat3::diagonal(I, I, I);
 			dragCoefficient = 1.05;
 			baseArea = (sideLength * sideLength);
 		}
 		else if (choice == 5)
 		{
 			double massT{};
-			double momentOfInertiaT{};
 			double dragCoefficientT{};
 			double baseAreaT{};
 
+			double Ixx{};
+			double Iyy{};
+			double Izz{};
+
 			getInput(massT, "Input mass: ", 0.01, 10000000.0);
-			getInput(momentOfInertiaT, "Input moment of inertia: ", 0.001, 100000000.0);
+			getInput(Ixx, "Input moment of inertia around X axis: ", 0.001, 100000000.0);
+			getInput(Iyy, "Input moment of inertia around Y axis: ", 0.001, 100000000.0);
+			getInput(Izz, "Input moment of inertia around Z axis: ", 0.001, 100000000.0);
 			getInput(dragCoefficientT, "Input drag coefficient: ", 0.000001, 10000.0);
 			getInput(baseAreaT, "Input base area facing the airflow: ", 0.001, 10000.0);
 
 			mass = massT;
-			momentOfInertia = momentOfInertiaT;
+			inertiaBody = Mat3::diagonal(Ixx, Iyy, Izz);
 			dragCoefficient = dragCoefficientT;
 			baseArea = baseAreaT;
 		}
@@ -236,7 +255,7 @@ private:
 
 		Vec3 velocity{ vx, vy, vz };
 
-		Vec3 orientation{ 0.0, 1.0, 0.0 };
+		Quaternion orientation{};
 
 		Vec3 angularVelocity{ 0.0, 0.0, 0.0 };
 
@@ -247,7 +266,7 @@ private:
 			isSphere = true;
 		}
 
-		return PhysicsObject(position, velocity, mass, orientation, angularVelocity, momentOfInertia, dragCoefficient, baseArea, isSphere);
+		return PhysicsObject(position, velocity, mass, orientation, angularVelocity, inertiaBody, dragCoefficient, baseArea, isSphere);
 	}
 public:
 

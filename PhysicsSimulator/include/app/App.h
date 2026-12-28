@@ -53,7 +53,7 @@ private:
 		}
 
 		outFile << "time_s,pos_x,pos_y,pos_z,vel_x,vel_y,vel_z,speed_ms,"
-			<< "acc_x,acc_y,acc_z,g_force,orient_x,orient_y,orient_z,"
+			<< "acc_x,acc_y,acc_z,g_force,quat_w,quat_x,quat_y,quat_z,"
 			<< "ang_vel_x,ang_vel_y,ang_vel_z,ang_speed,air_density,temp_k,pressure_pa\n";
 
 		outFile << std::fixed << std::setprecision(6);
@@ -65,7 +65,7 @@ private:
 				<< row.velocity.x << ',' << row.velocity.y << ',' << row.velocity.z << ','
 				<< row.speed << ','
 				<< row.acceleration.x << ',' << row.acceleration.y << ',' << row.acceleration.z << ','
-				<< row.gForce << ','
+				<< row.gForce << ',' << row.orientation.w << ','
 				<< row.orientation.x << ',' << row.orientation.y << ',' << row.orientation.z << ','
 				<< row.angularVelocity.x << ',' << row.angularVelocity.y << ',' << row.angularVelocity.z << ','
 				<< row.angularSpeed << ','
@@ -93,7 +93,7 @@ private:
 
 		double gForce{ (acceleration - world.getPlanet().getGravity(object.getPosition().y)).magnitude() / 9.80665 };
 
-		Vec3 orientation{ object.getOrientation() };
+		Quaternion orientation{ object.getOrientation() };
 		Vec3 angularVelocity{ object.getAngularVelocity() };
 
 		double angularSpeed{ object.getAngularVelocity().magnitude() };

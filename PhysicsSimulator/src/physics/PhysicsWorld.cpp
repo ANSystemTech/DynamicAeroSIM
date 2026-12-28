@@ -1,5 +1,7 @@
 #include "physics/PhysicsWorld.h"
 #include "math/Math.h"
+#include <algorithm>
+#include <cmath>
 
 void PhysicsWorld::addObject(const PhysicsObject& object)
 {
@@ -20,6 +22,8 @@ Derivative PhysicsWorld::evaluate(const PhysicsObject& obj, const State& initial
 	Vec3 totalForce{ planet.getGravity(h) * obj.getMass() };
 	Vec3 totalTorque{};
 
+	Vec3 forwardWorld{ s.orientation.rotate(Vec3{ 0.0, 1.0, 0.0 }) };
+
 	Vec3 relativeVel{ s.velocity - planet.getWind(h) };
 
 	double speedSq{ relativeVel.magnitudeSquared() };
@@ -27,8 +31,12 @@ Derivative PhysicsWorld::evaluate(const PhysicsObject& obj, const State& initial
 
 	if (speedSq > 0.0)
 	{
-		double area{ obj.getEffectiveArea(relativeVel) };
+		double area{ obj.getBaseArea() * std::max(0.05, std::abs(forwardWorld.dot(relativeVel.normalised()))) };
 		
+		if (obj.getIsSphere())
+		{
+			area = obj.getBaseArea();
+		}
 
 		double dragMag{ 0.5 * rho * speedSq * obj.getDragCoefficient() * area };
 		Vec3 dragForce{ -relativeVel.normalised() * dragMag };
@@ -38,7 +46,7 @@ Derivative PhysicsWorld::evaluate(const PhysicsObject& obj, const State& initial
 
 		if (!obj.getIsSphere())
 		{
-			centerOfPressureOffset = s.orientation * 0.05;
+			centerOfPressureOffset = forwardWorld * 0.05;
 		}
 
 		totalTorque += centerOfPressureOffset.cross(dragForce);
@@ -47,11 +55,19 @@ Derivative PhysicsWorld::evaluate(const PhysicsObject& obj, const State& initial
 	Vec3 dampingTorque{ -s.angularVelocity * (0.02 * rho) };
 	totalTorque += dampingTorque;
 
+	Mat3 R{ s.orientation.toMat3() };
+	Mat3 Rt{ R.transposed() };
+
+	Mat3 inertiaWorld{ R * obj.getInertiaBody() * Rt };
+	Mat3 invInertiaWorld{ R * obj.getInverseInertiaBody() * Rt };
+
+	Vec3 gyroscopicTorque{ s.angularVelocity.cross(inertiaWorld * s.angularVelocity) };
+
 	Derivative output{};
 	output.dPosition = s.velocity;
 	output.dVelocity = totalForce / obj.getMass();
-	output.dOrientation = s.angularVelocity.cross(s.orientation);
-	output.dAngularVelocity = totalTorque / obj.getMomentOfInertia();
+	output.dOrientation = s.orientation.derivative(s.angularVelocity);
+	output.dAngularVelocity = invInertiaWorld * (totalTorque - gyroscopicTorque);
 
 	return output;
 }
@@ -79,7 +95,7 @@ void PhysicsWorld::step(double dt) noexcept
 
 		Vec3 dPos{ (k1.dPosition + (2.0 * k2.dPosition) + (2.0 * k3.dPosition) + k4.dPosition) / 6.0 };
 		Vec3 dVel{ (k1.dVelocity + (2.0 * k2.dVelocity) + (2.0 * k3.dVelocity) + k4.dVelocity) / 6.0 };
-		Vec3 dOri{ (k1.dOrientation + (2.0 * k2.dOrientation) + (2.0 * k3.dOrientation) + k4.dOrientation) / 6.0 };
+		Quaternion dOri{ (k1.dOrientation + (2.0 * k2.dOrientation) + (2.0 * k3.dOrientation) + k4.dOrientation) / 6.0 };
 		Vec3 dAng{ (k1.dAngularVelocity + (2.0 * k2.dAngularVelocity) + (2.0 * k3.dAngularVelocity) + k4.dAngularVelocity) / 6.0 };
 
 		State next{};
