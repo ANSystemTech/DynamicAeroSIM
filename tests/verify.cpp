@@ -83,9 +83,10 @@ void testVacuumEnergyConservation()
 void testAnalyticalTerminalVelocity()
 {
 	constexpr double g{ 9.80665 };
-	constexpr double pressure{ 1e12 };
 	constexpr double temp{ 288.15 };
-	constexpr double R_gas{ 1e12 }; 
+	constexpr double R_gas{ 1e12 };
+	constexpr double targetRho{ 1.225 };
+	constexpr double pressure{ targetRho * R_gas * temp };
 
 	const std::vector<AtmosphericLayer> layers{ { 0.0, temp, 0.0, pressure } };
 	Planet uniformPlanet{ g, 1e12, R_gas, 100000.0, Vec3{}, 1.4, layers };
@@ -114,6 +115,8 @@ void testAnalyticalTerminalVelocity()
 
 	double analyticalTerminalVel{ std::sqrt((2.0 * mass * g) / (localRho * cd * area)) };
 	double percentError{ std::abs(simulatedSpeed - analyticalTerminalVel) / analyticalTerminalVel };
+
+	std::cout << analyticalTerminalVel << ' ' << simulatedSpeed << ' ' << percentError;
 
 	CHECK(percentError < 1e-6);
 
