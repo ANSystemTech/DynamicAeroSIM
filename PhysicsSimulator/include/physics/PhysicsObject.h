@@ -71,12 +71,15 @@ private:
 	double waveDragBoost{};
 	double hypersonicBoost{};
 
+	double liftCoefficient{ 0.0 };
+
+	double sideArea{ 1.0 };
 public:
 
 	PhysicsObject() noexcept =  default;
 
 	PhysicsObject(double massT, const Mat3& inertiaBodyT, double dragCoefficientT, double baseAreaT,
-		bool isSphereT, double waveDragBoostT, double hypersonicBoostT) noexcept
+		bool isSphereT, double waveDragBoostT, double hypersonicBoostT, double liftCoefficientT, double sideAreaT) noexcept
 		: mass{ massT }
 		, inertiaBody{ inertiaBodyT }
 		, dragCoefficient{ dragCoefficientT }
@@ -84,6 +87,8 @@ public:
 		, isSphere{ isSphereT }
 		, waveDragBoost{ waveDragBoostT }
 		, hypersonicBoost{ hypersonicBoostT }
+		, liftCoefficient{ liftCoefficientT }
+		, sideArea{ sideAreaT }
 	{
 		assert(mass > 0.0);
 		inverseInertiaBody = inertiaBody.inverseDiagonal();
@@ -93,7 +98,8 @@ public:
 	(
 		const Vec3& positionT, const Vec3& velocityT, double massT, 
 		const Quaternion& orientationT, const Vec3& angularVelocityT, const Mat3& inertiaBodyT,
-		double dragCoefficientT, double baseAreaT, bool isSphereT, double waveDragBoostT, double hypersonicBoostT
+		double dragCoefficientT, double baseAreaT, bool isSphereT, double waveDragBoostT, double hypersonicBoostT,
+		double liftCoefficientT, double sideAreaT
 	) noexcept
 		: position{ positionT }
 		, velocity{ velocityT }
@@ -106,6 +112,8 @@ public:
 		, isSphere{ isSphereT }
 		, waveDragBoost{ waveDragBoostT }
 		, hypersonicBoost{ hypersonicBoostT }
+		, liftCoefficient{ liftCoefficientT }
+		, sideArea{ sideAreaT }
 	{
 		assert(mass > 0.0);
 		inverseInertiaBody = inertiaBody.inverseDiagonal();
@@ -122,15 +130,48 @@ public:
 	[[nodiscard]] double getDragCoefficient() const noexcept { return dragCoefficient; }
 	[[nodiscard]] double getBaseArea() const noexcept { return baseArea; }
 	[[nodiscard]] bool getIsSphere() const noexcept { return isSphere; }
+	[[nodiscard]] double getLiftCoefficient() const noexcept { return liftCoefficient; }
 
 	void setPosition(const Vec3& newPosition) { position = newPosition; }
 	void setVelocity(const Vec3& newVelocity) { velocity = newVelocity; }
 	void setAcceleration(const Vec3& newAcceleration) { acceleration = newAcceleration; }
 	
-	[[nodiscard]] double getEffectiveArea(const Vec3& airDirection) const noexcept;
+	[[nodiscard]] double getEffectiveArea(const Vec3& airDirection, const Quaternion& currentOrientation) const noexcept;
 	[[nodiscard]] double getEffectiveDragCoefficient(double mach) const noexcept;
 	void zeroOut() noexcept;
 	[[nodiscard]] Vec3 getForwardDirection() const noexcept;
 	[[nodiscard]] State getState() const noexcept;
 	void applyState(const State& newState, const Vec3& finalAcceleration) noexcept;
+
+	[[nodiscard]] PhysicsObject static createSphere
+	(
+		double mass, double radius, const Vec3& pos,
+		const Vec3& vel, const Quaternion& ori, const Vec3& angVel
+	) noexcept;
+
+	[[nodiscard]] PhysicsObject static createFlatPlane
+	(
+		double mass, double sideLength, const Vec3& pos,
+		const Vec3& vel, const Quaternion& ori, const Vec3& angVel
+	) noexcept;
+
+	[[nodiscard]] PhysicsObject static createCylinder
+	(
+		double mass, double radius, double height, const Vec3& pos,
+		const Vec3& vel, const Quaternion& ori, const Vec3& angVel
+	) noexcept;
+
+	[[nodiscard]] PhysicsObject static createCube
+	(
+		double mass, double sideLength, const Vec3& pos,
+		const Vec3& vel, const Quaternion& ori, const Vec3& angVel
+	) noexcept;
+
+	[[nodiscard]] PhysicsObject static createCylinderWithCone
+	(
+		double mass, double radius, double height, double coneHeight, const Vec3& pos,
+		const Vec3& vel, const Quaternion& ori, const Vec3& angVel
+	) noexcept;
+
+
 };

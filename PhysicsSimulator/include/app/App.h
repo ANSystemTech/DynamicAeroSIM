@@ -131,9 +131,11 @@ public:
 
 		PhysicsObject tempObject{};
 
-		selection = system.getPlanet();
+		auto userInput{ system.getInput() };
 
-		tempObject = system.getPhysicsObject();
+		selection = userInput.first;
+
+		tempObject = userInput.second;
 
 		PhysicsWorld world{ selection };
 

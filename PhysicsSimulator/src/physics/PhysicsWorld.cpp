@@ -39,9 +39,11 @@ Derivative PhysicsWorld::evaluate(const PhysicsObject& obj, const State& initial
 
 	double C_d{ obj.getEffectiveDragCoefficient(mach) };
 
+	double area{ obj.getEffectiveArea(relativeVel, s.orientation) };
+
 	if (speedSq > 0.0)
 	{
-		double area{ obj.getBaseArea() * std::max(0.05, std::abs(forwardWorld.dot(relativeVel.normalised()))) };
+		
 		
 		if (obj.getIsSphere())
 		{
@@ -56,13 +58,35 @@ Derivative PhysicsWorld::evaluate(const PhysicsObject& obj, const State& initial
 
 		if (!obj.getIsSphere())
 		{
-			centerOfPressureOffset = forwardWorld * 0.05;
+			centerOfPressureOffset = -forwardWorld * 0.05;
 		}
 
 		totalTorque += centerOfPressureOffset.cross(dragForce);
+
+		if (!obj.getIsSphere() && obj.getLiftCoefficient() > 0.0)
+		{
+			Vec3 velDir{ relativeVel.normalised() };
+			Vec3 oncomingWindDir{ -velDir };
+
+			double cosAlpha{ std::clamp(forwardWorld.dot(oncomingWindDir), -1.0, 1.0) };
+			double alpha{ std::acos(cosAlpha) };
+
+			Vec3 sideAxis{ velDir.cross(forwardWorld) };
+			if (!sideAxis.equals(Vec3{}))
+			{
+				Vec3 liftDir{ sideAxis.normalised().cross(velDir).normalised() };
+				double cl{ obj.getLiftCoefficient() * std::sin(2.0 * alpha) };
+				double liftMag{ 0.5 * rho * speedSq * cl * obj.getBaseArea() };
+
+				Vec3 liftForce{ liftDir * liftMag };
+				totalForce += liftForce;
+				totalTorque += centerOfPressureOffset.cross(liftForce);
+			}
+		}
 	}
 
-	Vec3 dampingTorque{ -s.angularVelocity * (0.02 * rho) };
+	double airspeed{ std::sqrt(speedSq) };
+	Vec3 dampingTorque{ -s.angularVelocity * (5.0 * rho * airspeed * area) };
 	totalTorque += dampingTorque;
 
 	Mat3 R{ s.orientation.toMat3() };
@@ -141,8 +165,6 @@ double PhysicsWorld::step(double& dt) noexcept
 			double errRatio{ std::max((errorPos.magnitude() / scalePos), (errorVel.magnitude() / scaleVel)) };
 
 			double factor{ 2.0 };
-
-			factor = std::clamp(0.9 * std::pow(errRatio, -0.2), 0.2, 2.5);
 
 			if (errRatio > 0.0)
 			{

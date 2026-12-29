@@ -6,12 +6,15 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_executable(PhysicsSimulator
-    PhysicsSimulator/src/main.cpp
-    PhysicsSimulator/src/physics/PhysicsObject.cpp
-    PhysicsSimulator/src/physics/PhysicsWorld.cpp
-    PhysicsSimulator/src/physics/Planet.cpp
- "PhysicsSimulator/include/math/Quaternion.h" "PhysicsSimulator/include/math/Mat3.h")
+add_executable ( PhysicsSimulator
+    "PhysicsSimulator/src/main.cpp"
+    "PhysicsSimulator/src/physics/PhysicsObject.cpp"
+    "PhysicsSimulator/src/physics/PhysicsWorld.cpp"
+    "PhysicsSimulator/src/physics/Planet.cpp"
+    "PhysicsSimulator/include/math/Quaternion.h"
+    "PhysicsSimulator/include/math/Mat3.h"
+    "PhysicsSimulator/src/app/InputSystem.cpp"
+)
 
 target_include_directories(PhysicsSimulator PRIVATE PhysicsSimulator/include)
 
