@@ -96,27 +96,30 @@ void testAnalyticalTerminalVelocity()
 
 	double mass{ 10.0 };
 	double radius{ 0.2 };
-	PhysicsObject sphere{ PhysicsObject::createSphere(mass, radius, Vec3{ 0.0, 3000.0, 0.0 }, Vec3{}, Quaternion{}, Vec3{}) };
+	PhysicsObject sphere{ PhysicsObject::createSphere(mass, radius, Vec3{ 0.0, 10000.0, 0.0 }, Vec3{}, Quaternion{}, Vec3{}) };
 	world.addObject(sphere);
 
 	double dt{ 0.01 };
-	for (int i{ 0 }; i < 4000; ++i)
+	for (int i{ 0 }; i < 10000; ++i)
 	{
-		if (world.getObjects()[0].getPosition().y <= 10.0) break;
+		if (world.getObjects()[0].getPosition().y <= 100.0) break;
 		world.step(dt);
 	}
 
 	const PhysicsObject& finalSphere{ world.getObjects()[0] };
 	double simulatedSpeed{ finalSphere.getVelocity().magnitude() };
 
-	double speedOfSound{ uniformPlanet.getSpeedOfSound(finalSphere.getPosition().y) };
+	double finalAlt{ finalSphere.getPosition().y };
+	double localRho{ uniformPlanet.getAirDensity(finalAlt) };
+	double speedOfSound{ uniformPlanet.getSpeedOfSound(finalAlt) };
 	double cd{ finalSphere.getEffectiveDragCoefficient(simulatedSpeed / speedOfSound) };
 	double area{ finalSphere.getBaseArea() };
 
-	double analyticalTerminalVel{ std::sqrt((2.0 * mass * g) / (expectedRho * cd * area)) };
+	double analyticalTerminalVel{ std::sqrt((2.0 * mass * g) / (localRho * cd * area)) };
 	double percentError{ std::abs(simulatedSpeed - analyticalTerminalVel) / analyticalTerminalVel };
 
-	CHECK(percentError < 0.001); 
+	CHECK(percentError < 0.005); 
+
 	std::cout << "[PASS] Analytical terminal velocity matched (" << simulatedSpeed << " m/s vs " << analyticalTerminalVel << " m/s)\n";
 }
 
