@@ -83,9 +83,9 @@ void testVacuumEnergyConservation()
 void testAnalyticalTerminalVelocity()
 {
 	constexpr double g{ 9.80665 };
-	constexpr double pressure{ 101325.0 };
+	constexpr double pressure{ 1e12 };
 	constexpr double temp{ 288.15 };
-	constexpr double R_gas{ 287.05287 };
+	constexpr double R_gas{ 1e12 }; 
 
 	const std::vector<AtmosphericLayer> layers{ { 0.0, temp, 0.0, pressure } };
 	Planet uniformPlanet{ g, 1e12, R_gas, 100000.0, Vec3{}, 1.4, layers };
@@ -94,11 +94,11 @@ void testAnalyticalTerminalVelocity()
 
 	double mass{ 10.0 };
 	double radius{ 0.2 };
-	PhysicsObject sphere{ PhysicsObject::createSphere(mass, radius, Vec3{ 0.0, 1000.0, 0.0 }, Vec3{ 0.0, -50.0, 0.0 }, Quaternion{}, Vec3{}) };
+	PhysicsObject sphere{ PhysicsObject::createSphere(mass, radius, Vec3{ 0.0, 5000.0, 0.0 }, Vec3{}, Quaternion{}, Vec3{}) };
 	world.addObject(sphere);
 
 	double dt{ 0.01 };
-	for (int i{ 0 }; i < 200; ++i)
+	for (int i{ 0 }; i < 600; ++i)
 	{
 		world.step(dt);
 	}
@@ -115,10 +115,11 @@ void testAnalyticalTerminalVelocity()
 	double analyticalTerminalVel{ std::sqrt((2.0 * mass * g) / (localRho * cd * area)) };
 	double percentError{ std::abs(simulatedSpeed - analyticalTerminalVel) / analyticalTerminalVel };
 
-	CHECK(percentError < 0.002);
+	CHECK(percentError < 1e-6);
 
 	std::cout << "[PASS] Analytical terminal velocity matched (" << simulatedSpeed << " m/s vs " << analyticalTerminalVel << " m/s)\n";
 }
+
 
 
 void testEarthSpeedOfSound()
