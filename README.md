@@ -2,11 +2,11 @@
 
 [![CMake Build & Test](https://github.com/ANSystemTech/DynamicAeroSIM/actions/workflows/cmake.yml/badge.svg)](https://github.com/ANSystemTech/DynamicAeroSIM/actions/workflows/cmake.yml)
 
-A 6-Degree-of-Freedom rigid-body atmpospheric flight and hypersonic rentry simulator written from scratch 
-in C++23 with no external dependencies and a custom built math libary.
+A 6-Degree-of-Freedom rigid-body atmospheric flight and hypersonic reentry simulator written from scratch 
+in C++23 with no external dependencies and a custom built math library.
 
-DynamicAeroSIM uses a adaptive RK45 numerical integrator, has multi layer planetery atmospheres,
-Mach 0-15 compressibility drag, aerodynamic lift and a CSV telemtry export.
+DynamicAeroSIM uses a adaptive RK45 numerical integrator, has multi layer planetary atmospheres,
+Mach 0-15 compressibility drag, aerodynamic lift and a CSV telemetry export.
 
 ## Simulation Telemetry (Mach 10 Penetrator — Earth)
 
@@ -23,15 +23,15 @@ Mach 0-15 compressibility drag, aerodynamic lift and a CSV telemtry export.
 • Adaptive RK45 integrator: 7-stage, 5th order Runge-Kutta solver with embedded 4th order local truncation error
 estimation, dynamic step size throttling, and near ground precision clamping.
 
-• Custom C++23 Math libary: Built from scratch with `constexpr` and `noexcept` guarantees - supporting unit
+• Custom C++23 Math library: Built from scratch with `constexpr` and `noexcept` guarantees - supporting unit
 quaternion kinematics, 3x3 world-rotated inertia tensors and Euler's gyroscopic torque.
 
-• Composite Rigid-body presets: Built in mass, volume-partioned inertia, and calculations 
+• Composite Rigid-body presets: Built in mass, volume-partitioned inertia, and calculations 
 for spheres, flat planes, cylinders, cubes, and cone-cylinder renetry bodies.
 
 ### Atmospheric & Aerodynamic Modeling
 
-• Multi layer Planetery atmospheres:
+• Multi layer Planetary atmospheres:
 
    • Earth: 7 layer US Standard Atmosphere (0km-86km) having pressure, temperature, air density
 	 and altitude dependent wind profiles.
@@ -54,7 +54,7 @@ for spheres, flat planes, cylinders, cubes, and cone-cylinder renetry bodies.
 
 ### Telemetry and Verification
 
-• 26 Column CSV telemtry export: Logs time, 3D position, velocity, speed, acceleration, G-Force load,
+• 26 Column CSV telemetry export: Logs time, 3D position, velocity, speed, acceleration, G-Force load,
 quaternion orientation, angular velocity, air density, temperature, pressure, Mach number, 
 effective drag coefficient and adaptive RK45 timestep (dt).
 
@@ -90,7 +90,7 @@ Running the executable presents four one-keypress showcase presets alongside a f
 
 ## Build & Run
 
-### Prequusities for compiling from source
+### Prerequisites for compiling from source
 
 • A C++23 capable compiler
 
