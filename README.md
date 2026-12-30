@@ -63,3 +63,27 @@ vacuum mechanical energy conservation, analytical terminal velocity convergence,
 speed of sound.
 
 
+
+Quick-Start Scenarios
+
+Running the executable presents four one-keypress showcase presets alongside a full custom setup mode:
+1. Hypersonic Tungsten Penetrator (Earth): 7,756 kg cone-cylinder rod released 
+   at 42 km altitude at Mach 10+ (3,430 m/s), demonstrating spin stabilization, 
+   tropopause speed-of-sound inversion, and ~30 GJ kinetic energy impact.
+
+2. Mars Lifting Entry Capsule (Mars): 1,200 kg blunt cone-cylinder aeroshell
+   entering Mars's upper CO₂ atmosphere at 60 km 
+   with a 45° pitch attitude for an aerodynamic glide.
+
+3. Tumbling Flat Plate in Jet Stream (Earth): Asymmetric 15 kg plate dropped through
+   an 11 km jet stream with 3-axis initial spin, showcasing 6-DOF gyroscopic precession
+   and cross-flow drag.
+
+4. High-Altitude Research Sphere (Earth): 50 kg sphere dropped from 75 km
+   in calm air to cleanly isolate acceleration through
+   Mach 1.15 wave drag down to subsonic terminal velocity.
+
+5. Custom Simulation: Full manual configuration of planet parameters,
+   atmospheric layers, wind vector, body geometry,
+   initial state, and Euler attitude angles (pitch, yaw, roll).
+
