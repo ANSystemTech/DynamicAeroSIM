@@ -18,7 +18,7 @@ Mach 0-15 compressibility drag, aerodynamic lift and a CSV telemtry export.
 
 ## Key Features
 
-## Numeric Solver and Physics Core
+### Numeric Solver and Physics Core
 
 • Adaptive RK45 integrator: 7-stage, 5th order Runge-Kutta solver with embedded 4th order local truncation error
 estimation, dynamic step size throttling, and near ground precision clamping.
