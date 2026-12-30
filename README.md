@@ -16,3 +16,15 @@ Mach 0-15 compressibility drag, aerodynamic lift and a CSV telemtry export.
 | **Aerodynamic Load (`g_force` vs. `time_s`)** | **Barometric Air Density (`air_density` vs. `time_s`)** |
 | ![G-Force Load](docs/g_force-time.png) | ![Air Density](docs/airdensity-time.png) |
 
+## Key Features
+
+## Numeric Solver and Physics Core
+
+• Adaptive RK45 integrator: 7-stage, 5th order Runge-Kutta solver with embedded 4th order local truncation error
+estimation, dynamic step size throttling, and near ground precision clamping.
+
+• Custom C++23 Math libary: Built from scratch with `constexpr` and `noexcept` guarantees - supporting unit
+quaternion kinematics, 3x3 world-rotated inertia tensors and Euler's gyroscopic torque.
+
+• Composite Rigid-body presets: Built in mass, volume-partioned inertia, and calculations 
+for spheres, flat planes, cylinders, cubes, and cone-cylinder renetry bodies.
