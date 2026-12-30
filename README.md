@@ -5,7 +5,7 @@
 A 6-Degree-of-Freedom rigid-body atmospheric flight and hypersonic reentry simulator written from scratch 
 in C++23 with no external dependencies and a custom built math library.
 
-DynamicAeroSIM uses a adaptive RK45 numerical integrator, has multi layer planetary atmospheres,
+DynamicAeroSIM uses an adaptive RK45 numerical integrator, has multi-layer planetary atmospheres,
 Mach 0-15 compressibility drag, aerodynamic lift and a CSV telemetry export.
 
 ## Simulation Telemetry (Mach 10 Penetrator — Earth)
@@ -27,7 +27,7 @@ estimation, dynamic step size throttling, and near ground precision clamping.
 quaternion kinematics, 3x3 world-rotated inertia tensors and Euler's gyroscopic torque.
 
 • Composite Rigid-body presets: Built in mass, volume-partitioned inertia, and calculations 
-for spheres, flat planes, cylinders, cubes, and cone-cylinder renetry bodies.
+for spheres, flat planes, cylinders, cubes, and cone-cylinder reenetry bodies.
 
 ### Atmospheric & Aerodynamic Modeling
 
@@ -36,7 +36,7 @@ for spheres, flat planes, cylinders, cubes, and cone-cylinder renetry bodies.
    • Earth: 7 layer US Standard Atmosphere (0km-86km) having pressure, temperature, air density
 	 and altitude dependent wind profiles.
 
-   • Mars: Multi layer atmosphere up to 120km with accurate Martian gravity
+   • Mars: Multi-layer atmosphere up to 120km with accurate Martian gravity
 
    • Custom Planets: Full user configurable gravity, planet radius, 
 	 gas constants, and up to 20 atmospheric layers.
@@ -109,7 +109,7 @@ Running the executable presents four one-keypress showcase presets alongside a f
 
 • Windows: 
 
-	out\build\x64-release\DynamicAeroSIM.exe
+	build\Release\DynamicAeroSIM.exe
 
 • Linux
 
