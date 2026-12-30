@@ -28,3 +28,16 @@ quaternion kinematics, 3x3 world-rotated inertia tensors and Euler's gyroscopic 
 
 • Composite Rigid-body presets: Built in mass, volume-partioned inertia, and calculations 
 for spheres, flat planes, cylinders, cubes, and cone-cylinder renetry bodies.
+
+### Atmospheric & Aerodynamic Modeling
+
+• Multi layer Planetery atmospheres:
+
+	• Earth: 7 layer US Standard Atmosphere (0km-86km) having pressure, temperature, air density
+	 and altitude dependent wind profiles.
+
+	• Mars: Multi layer atmosphere up to 120km with accurate Martian gravity
+
+	• Custom Planets: Full user configurable gravity, planet radius, 
+	 gas constants, and up to 20 atmospheric layers.
+
