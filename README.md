@@ -64,7 +64,7 @@ speed of sound.
 
 
 
-Quick-Start Scenarios
+## Quick-Start Scenarios
 
 Running the executable presents four one-keypress showcase presets alongside a full custom setup mode:
 1. Hypersonic Tungsten Penetrator (Earth): 7,756 kg cone-cylinder rod released 
@@ -87,3 +87,44 @@ Running the executable presents four one-keypress showcase presets alongside a f
    atmospheric layers, wind vector, body geometry,
    initial state, and Euler attitude angles (pitch, yaw, roll).
 
+
+## Build & Run
+
+### Prequusities for compiling from source
+
+• A C++23 capable compiler
+
+• CMake 3.16+
+
+### Building from source
+
+	git clone https://github.com/ANSystemTech/DynamicAeroSIM.git
+	cd DynamicAeroSIM
+
+	cmake -B build -DCMAKE_BUILD_TYPE=Release
+	cmake --build build --config Release
+
+
+### Running the simulator
+
+• Windows: 
+
+	out\build\x64-release\DynamicAeroSIM.exe
+
+• Linux
+
+	./build/DynamicAeroSIM
+
+
+### Downloading pre built binary
+
+• Click releases and select the latest release. Then double click the .exe to run
+
+## Running automated Verification tests
+
+	ctest --test-dir build -C Release --output-on-failure
+
+
+## License
+
+This project is licensed under the MIT license. See the license file for more details.
