@@ -33,11 +33,22 @@ for spheres, flat planes, cylinders, cubes, and cone-cylinder renetry bodies.
 
 • Multi layer Planetery atmospheres:
 
-	• Earth: 7 layer US Standard Atmosphere (0km-86km) having pressure, temperature, air density
+   • Earth: 7 layer US Standard Atmosphere (0km-86km) having pressure, temperature, air density
 	 and altitude dependent wind profiles.
 
-	• Mars: Multi layer atmosphere up to 120km with accurate Martian gravity
+   • Mars: Multi layer atmosphere up to 120km with accurate Martian gravity
 
-	• Custom Planets: Full user configurable gravity, planet radius, 
+   • Custom Planets: Full user configurable gravity, planet radius, 
 	 gas constants, and up to 20 atmospheric layers.
+
+• Mach 0-15 Compressibility Drag & Lift:
+
+   • Local speed of sound and Mach number calculation
+
+   • Continuous transonic wave-drag spike (centered at around Mach 1.15) transitioning
+   to a Newtonian hypersonic plateau.
+
+   • 3D body projected cross-sectional area and angle-of-attack aerodynamic lift,
+   center of pressure torque, and aerodynamic rotational damping.
+
 
