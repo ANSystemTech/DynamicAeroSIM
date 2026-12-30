@@ -52,3 +52,14 @@ for spheres, flat planes, cylinders, cubes, and cone-cylinder renetry bodies.
    center of pressure torque, and aerodynamic rotational damping.
 
 
+### Telemetry and Verification
+
+• 26 Column CSV telemtry export: Logs time, 3D position, velocity, speed, acceleration, G-Force load,
+quaternion orientation, angular velocity, air density, temperature, pressure, Mach number, 
+effective drag coefficient and adaptive RK45 timestep (dt).
+
+• Automated CTest Verification suite: Validates quaternion/rotation matrix equivalence, 
+vacuum mechanical energy conservation, analytical terminal velocity convergence, and standard atmospheric
+speed of sound.
+
+
